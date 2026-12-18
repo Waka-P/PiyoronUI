@@ -2,6 +2,19 @@
 
 CSS だけで使える部品(ボタン、選ぶボタン、タブ、カード)と、JS が要る部品(メニュー、ひょうたん、ひょうたんとパネル、ジニー)がある。React 版は、この CSS と JS を使う薄い部品。見た目、寸法、動きは Android 版と同じにしてある。
 
+## 入れる
+
+```sh
+npm install piyoron
+```
+
+| 読み込むもの | 中身 |
+|---|---|
+| `piyoron/tokens.css` | トークンの CSS 変数 |
+| `piyoron/piyoron.css` | 部品の CSS |
+| `piyoron` | JS |
+| `piyoron/react` | React 版 |
+
 ## ファイル
 
 | 場所 | 中身 |

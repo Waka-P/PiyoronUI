@@ -1,7 +1,25 @@
 {
   "name": "piyoron",
   "version": "0.2.5",
+  "description": "Jetpack Compose と同じ見た目と動きを Web で使える UI ライブラリ(CSS、JS、React)",
+  "keywords": [
+    "ui",
+    "design-system",
+    "css",
+    "react",
+    "glass",
+    "components"
+  ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Waka-P/PiyoronUI.git",
+    "directory": "web"
+  },
+  "homepage": "https://github.com/Waka-P/PiyoronUI/blob/main/docs/web.md",
+  "bugs": {
+    "url": "https://github.com/Waka-P/PiyoronUI/issues"
+  },
   "type": "module",
   "files": [
     "dist",
@@ -16,7 +34,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
     "react": ">=19",

@@ -166,21 +166,26 @@ GenieVisibility(visible, anchor) { /* カードの中身 */ }
 
 ## はじめかた(Web)
 
-npm には出していない。リポジトリから作って使う。
+[npm](https://www.npmjs.com/package/piyoron) から入れる。
 
 ```sh
-git clone https://github.com/Waka-P/PiyoronUI.git
-cd PiyoronUI/web
-npm install
-npm run build      # web/dist に JS を出す
+npm install piyoron
 ```
 
-`web/tokens.css`、`web/piyoron.css`、`web/dist/` を自分のプロジェクトに置いて読み込む。
+React 版を使うときは、`react`、`react-dom`、`@radix-ui/react-tabs`、`@radix-ui/react-toggle-group` も入れる。
+
+```js
+import 'piyoron/tokens.css';
+import 'piyoron/piyoron.css';
+import { PiyoTheme, PiyoButton } from 'piyoron/react';
+```
+
+バンドラーを使わないときは、`tokens.css` と `piyoron.css` を読み込む。
 
 ```html
 <html data-piyoron-style="plain">   <!-- ガラス風は "glass" -->
-<link rel="stylesheet" href="piyoron/tokens.css">
-<link rel="stylesheet" href="piyoron/piyoron.css">
+<link rel="stylesheet" href="node_modules/piyoron/tokens.css">
+<link rel="stylesheet" href="node_modules/piyoron/piyoron.css">
 
 <button class="piyo-btn piyo-primary">確定</button>
 ```
@@ -231,6 +236,7 @@ npm run build      # web/dist に JS を出す
 | `npm run colors -- "#D6457C"` | シード色から全 role を JSON で出す(`--preset mint` も可) |
 | `npm test` | 色生成、生成物、Web の形と置き場所のテスト(JS) |
 | `cd android && ./gradlew :piyoron:testDebugUnitTest` | 色生成と形の計算のテスト(Kotlin。色が JS と同じ結果か) |
+| `cd web && npm publish` | Web 版を npm に出す(出す前に自動でビルドする) |
 | `cd android && ./gradlew :piyoron:publishToMavenLocal` | ライブラリを手元の Maven に出す(JitPack も同じ処理。`jitpack.yml`) |
 
 - Node.js 24、JDK 17 以上(Android Studio 付属の JBR で可)が要る
