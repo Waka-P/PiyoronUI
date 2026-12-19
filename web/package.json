@@ -1,5 +1,5 @@
 {
-  "name": "piyoron",
+  "name": "piyoron-ui",
   "version": "0.2.5",
   "description": "Jetpack Compose と同じ見た目と動きを Web で使える UI ライブラリ(CSS、JS、React)",
   "keywords": [

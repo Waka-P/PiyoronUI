@@ -1,0 +1,19 @@
+/* 場面の並べ方 */
+.shot { display: grid; width: 960px; }
+.shot-2 { grid-template-columns: 1fr 1fr; }
+.shot-4 { grid-template-columns: repeat(4, 1fr); }
+
+/* テーマ1つ分の枠 */
+.shot-pane { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; box-sizing: border-box; padding: 24px; background: var(--piyo-color-background); color: var(--piyo-color-content-default); }
+
+/* Plain の面は背景と同じ色なので、白い面に置く */
+.shot-pane[data-piyoron-style="plain"] { background: var(--piyo-color-surface); }
+
+/* 枠の見出し */
+.shot-title { margin: 0; font-size: 18px; line-height: 22px; font-weight: 700; }
+
+/* 幅いっぱいに置くもの */
+.shot-pane > :is(.piyo-card, .rail-stage) { align-self: stretch; }
+
+/* ひょうたんとパネルの高さ */
+.shot-pane > .rail-stage { height: 340px; }

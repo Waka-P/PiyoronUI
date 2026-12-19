@@ -13,6 +13,22 @@ Jetpack Compose と Web(CSS、JS、React)で同じ見た目と動きを使える
 | Web | CSS 変数、`color-mix`、`scale` / `translate` が使えるブラウザ。React 19 以上(React 版を使うとき) |
 | ライセンス | MIT |
 
+## 見た目
+
+スタイル(左が Plain、右が Glass)
+
+![Plain と Glass の見比べ](docs/images/styles.png)
+
+色(プリセット7種と、シード色から作った例)
+
+![プリセットとシード色の配色](docs/images/colors.png)
+
+ひょうたん型のタブとパネル、メニュー
+
+![ひょうたん型のタブとパネル、メニュー](docs/images/effects.png)
+
+画像は Web 版で撮ったもの。
+
 ## 特徴
 
 | 考え方 | 内容 |
@@ -166,26 +182,26 @@ GenieVisibility(visible, anchor) { /* カードの中身 */ }
 
 ## はじめかた(Web)
 
-[npm](https://www.npmjs.com/package/piyoron) から入れる。
+[npm](https://www.npmjs.com/package/piyoron-ui) から入れる。
 
 ```sh
-npm install piyoron
+npm install piyoron-ui
 ```
 
 React 版を使うときは、`react`、`react-dom`、`@radix-ui/react-tabs`、`@radix-ui/react-toggle-group` も入れる。
 
 ```js
-import 'piyoron/tokens.css';
-import 'piyoron/piyoron.css';
-import { PiyoTheme, PiyoButton } from 'piyoron/react';
+import 'piyoron-ui/tokens.css';
+import 'piyoron-ui/piyoron.css';
+import { PiyoTheme, PiyoButton } from 'piyoron-ui/react';
 ```
 
 バンドラーを使わないときは、`tokens.css` と `piyoron.css` を読み込む。
 
 ```html
 <html data-piyoron-style="plain">   <!-- ガラス風は "glass" -->
-<link rel="stylesheet" href="node_modules/piyoron/tokens.css">
-<link rel="stylesheet" href="node_modules/piyoron/piyoron.css">
+<link rel="stylesheet" href="node_modules/piyoron-ui/tokens.css">
+<link rel="stylesheet" href="node_modules/piyoron-ui/piyoron.css">
 
 <button class="piyo-btn piyo-primary">確定</button>
 ```
@@ -194,8 +210,8 @@ import { PiyoTheme, PiyoButton } from 'piyoron/react';
 |---|---|
 | CSS だけ | `.piyo-btn`、`.piyo-chip`、`.piyo-tabs`、`.piyo-card` |
 | 押したときの動き | 任意の要素に `.piyo-pressable`。量と速さは `--piyo-press-*` で変える |
-| JS | メニュー、ひょうたん、ひょうたんとパネル、ジニー(`import { PiyoMenu } from 'piyoron'`) |
-| React | `import { PiyoButton, PiyoMenu } from 'piyoron/react'` |
+| JS | メニュー、ひょうたん、ひょうたんとパネル、ジニー(`import { PiyoMenu } from 'piyoron-ui'`) |
+| React | `import { PiyoButton, PiyoMenu } from 'piyoron-ui/react'` |
 
 詳しくは [docs/web.md](docs/web.md)。
 

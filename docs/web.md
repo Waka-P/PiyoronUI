@@ -5,15 +5,15 @@ CSS だけで使える部品(ボタン、選ぶボタン、タブ、カード)�
 ## 入れる
 
 ```sh
-npm install piyoron
+npm install piyoron-ui
 ```
 
 | 読み込むもの | 中身 |
 |---|---|
-| `piyoron/tokens.css` | トークンの CSS 変数 |
-| `piyoron/piyoron.css` | 部品の CSS |
-| `piyoron` | JS |
-| `piyoron/react` | React 版 |
+| `piyoron-ui/tokens.css` | トークンの CSS 変数 |
+| `piyoron-ui/piyoron.css` | 部品の CSS |
+| `piyoron-ui` | JS |
+| `piyoron-ui/react` | React 版 |
 
 ## ファイル
 
@@ -23,15 +23,15 @@ npm install piyoron
 | `web/piyoron.css` | 部品の CSS(土台 + スタイルごとのレシピ) |
 | `web/src/` | JS(色、メニュー、ひょうたん、形と動きの計算) |
 | `web/src/react/` | React 版 |
-| `web/demo/` | カタログ(`index.html` は素の HTML、`react.html` は React。どちらも Android のサンプルと同じ構成) |
+| `web/demo/` | カタログ(`index.html` は素の HTML、`react.html` は React。どちらも Android のサンプルと同じ構成)。`readme.html` は README の画像(`docs/images/`)を撮る場面で、`?scene=styles`、`colors`、`effects` で切り替える |
 | `web/test/` | 形と置き場所の計算のテスト |
 
 ## 使い方(CSS)
 
 ```html
 <html data-piyoron-style="plain">
-<link rel="stylesheet" href="piyoron/tokens.css">
-<link rel="stylesheet" href="piyoron/piyoron.css">
+<link rel="stylesheet" href="node_modules/piyoron-ui/tokens.css">
+<link rel="stylesheet" href="node_modules/piyoron-ui/piyoron.css">
 
 <button class="piyo-btn piyo-primary">確定</button>
 <button class="piyo-chip" aria-pressed="true">画像</button>
@@ -59,7 +59,7 @@ npm install piyoron
 - 押したときの動き(乗せると大きく、押すと縮む)は、倍率ではなく px の量(`press.*`)で決める。部品の大きさによらず縁が同じだけ動く
   - Android 版と同じく、文字も含めて部品全体を拡大・縮小する(`scale`)。拡大率は「1 + 量 ÷ 幅」と「1 + 量 ÷ 高さ」
   - 幅と高さは `press.js` が、マウスを乗せたときと押したときに測って `--piyo-w`、`--piyo-h` に入れる。CSS では部品が自分の大きさを知れない(コンテナクエリは先祖しか測れず、部品自身をコンテナにすると中身に合わせた幅が決まらない)ため
-  - `press.js` は `piyoron` か `piyoron/react` を読み込むと自動で動く。CSS だけで使うときは、押したときの大きさは変わらない
+  - `press.js` は `piyoron-ui` か `piyoron-ui/react` を読み込むと自動で動く。CSS だけで使うときは、押したときの大きさは変わらない
   - 量と速さは CSS 変数で変える。要素に付ければその要素だけ、先祖(テーマの要素など)に付ければ中の部品すべてが変わる
 
     | 変数 | 意味 | 既定 |
@@ -98,7 +98,7 @@ npm install piyoron
 ## 使い方(JS)
 
 ```js
-import { setPiyoSeed, setPiyoPreset, PiyoMenu, PiyoMenuGroup, GourdTabRail, GourdRailPanel, PiyoGenie } from 'piyoron';
+import { setPiyoSeed, setPiyoPreset, PiyoMenu, PiyoMenuGroup, GourdTabRail, GourdRailPanel, PiyoGenie } from 'piyoron-ui';
 
 setPiyoSeed('#D6457C');            // シード色から全部の色を作る
 setPiyoPreset('mint');             // 手で整えたプリセット
@@ -154,7 +154,7 @@ genie.setOpen(false);              // ボタンに吸い込まれる
 ## 使い方(React)
 
 ```jsx
-import { PiyoTheme, PiyoButton, PiyoChipGroup, PiyoChipItem, PiyoTabs, PiyoMenu, PiyoMenuItem } from 'piyoron/react';
+import { PiyoTheme, PiyoButton, PiyoChipGroup, PiyoChipItem, PiyoTabs, PiyoMenu, PiyoMenuItem } from 'piyoron-ui/react';
 
 <PiyoTheme preset="ocean">
   <PiyoButton tone="primary">確定</PiyoButton>
