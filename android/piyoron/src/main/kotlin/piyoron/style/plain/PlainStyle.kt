@@ -61,7 +61,7 @@ private fun plainFill(roles: PiyoColorRoles, role: SurfaceRole, state: PiyoState
         PiyoTone.Primary -> roles.toneFill?.takeIf { it.isNotEmpty() }?.let { plainToneFill(it, hovered = false) } ?: roles.primary
         PiyoTone.Danger -> roles.danger
     }
-    SurfaceRole.TabTrack, SurfaceRole.Divider -> roles.background
+    SurfaceRole.TabTrack, SurfaceRole.FrostedTrack, SurfaceRole.Divider -> roles.background
     SurfaceRole.TabThumb, SurfaceRole.Menu -> roles.surface
     SurfaceRole.MenuItem -> {
         val active = state.enabled && (state.hovered || state.focused || state.pressed)

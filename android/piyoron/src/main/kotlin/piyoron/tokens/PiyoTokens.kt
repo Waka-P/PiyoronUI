@@ -197,6 +197,10 @@ object GlassTokens {
         val Saturate = 1.4f
     }
 
+    object Frost {
+        val EdgeOpacity = 0.6f
+    }
+
     object Tone {
         // プリセットが toneFill を持つときの、主な操作のグラデーションの向き(CSS の角度)
         val FillAngle = 120f

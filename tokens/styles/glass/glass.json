@@ -33,6 +33,17 @@
       "blur": { "$type": "dimension", "$value": 12 },
       "saturate": { "$type": "number", "$value": 1.4 }
     },
+    "frost": {
+      "$description": "後ろをぼかした上に重ねるすりガラスの面(ひょうたんの土台)",
+      "fill": {
+        "$type": "gradient",
+        "$value": { "angle": 180, "stops": [
+          { "at": 0, "color": { "from": "{color.surface}", "alpha": 0.7 } },
+          { "at": 1, "color": { "mix": ["{color.primary}", "{color.surface}", 0.05], "alpha": 0.65 } }
+        ] }
+      },
+      "edgeOpacity": { "$type": "number", "$value": 0.6 }
+    },
     "tone": {
       "primaryFill": { "$type": "color", "$value": { "from": "{color.primary}", "alpha": 0.85 } },
       "primaryFillHover": { "$type": "color", "$value": { "from": "{color.primaryStrong}", "alpha": 0.85 } },

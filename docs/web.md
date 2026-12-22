@@ -84,6 +84,7 @@ npm install piyoron-ui
 |---|---|
 | `--piyo-s-fill` | 塗り |
 | `--piyo-s-shadow` | 外の影(box-shadow) |
+| `--piyo-s-backdrop` | 後ろのぼかし(JS が描く面だけ。メニューとひょうたんで使う) |
 | `--piyo-s-edge` / `--piyo-s-edge-opacity` | 枠(スイープのグラデーション)と濃さ |
 | `--piyo-s-edge-mask` | 枠の形(角の丸みごとのマスク。`--piyo-glass-edge-mask-pill`、`-sm`、`-md`、`-lg`) |
 | `--piyo-s-ring-color` / `-width` / `-blur` / `-x` / `-y` | 線状の影 |

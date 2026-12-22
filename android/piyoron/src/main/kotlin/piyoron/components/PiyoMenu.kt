@@ -1,16 +1,11 @@
 package piyoron.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.draw.drawBehind
-import android.os.Build
 import androidx.compose.runtime.Immutable
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -83,6 +78,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import piyoron.core.drawBackdropBlur
 import piyoron.core.LocalPiyoContentColor
 import piyoron.core.LocalPiyoOverlay
 import piyoron.core.LocalPiyoReduceMotion
@@ -711,15 +707,7 @@ private fun BoxScope.MenuSurface(
 // 自分の下にあたる所だけを切り出してぼかし、面の形で切り抜く。滑っている間は、今いる位置の後ろを使う
 private fun Modifier.backdrop(entry: MenuEntry, overlay: PiyoOverlay, shape: Shape, layer: GraphicsLayer, radius: Float): Modifier = drawBehind {
     val back = overlay.backdrop ?: return@drawBehind
-    if (radius <= 0f || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@drawBehind
-    val origin = entry.placed + entry.slideShift()
-    val pad = radius * 2
-    layer.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
-    layer.record(size = IntSize((size.width + pad * 2).roundToInt(), (size.height + pad * 2).roundToInt())) {
-        translate(pad - origin.x, pad - origin.y) { drawLayer(back) }
-    }
-    val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawBehind)) }
-    clipPath(path) { translate(-pad, -pad) { drawLayer(layer) } }
+    drawBackdropBlur(back, entry.placed + entry.slideShift(), shape, layer, radius)
 }
 
 // 円でくり抜いた形(面の枠線もくり抜いた縁に沿う)

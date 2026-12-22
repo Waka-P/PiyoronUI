@@ -162,6 +162,13 @@ Modifier.piyoClickable(onClick = {}, motion = PiyoPressMotion(hoverGrow = 4.dp, 
 // ひょうたん型のタブ(縦・横)。大きさは buttonSize で変える(既定は 48dp)
 GourdTabRail(tabs, index, { index = it }, orientation = Orientation.Horizontal)
 
+// すりガラス。後ろの中身(背景の色も含む)に印を付けて渡す(Glass、Android 12 以上)
+val backdrop = rememberPiyoBackdrop()
+Box {
+    Box(Modifier.fillMaxSize().piyoBackdropSource(backdrop)) { /* 一覧など */ }
+    GourdTabRail(tabs, index, { index = it }, Modifier.align(Alignment.BottomCenter), backdrop = backdrop)
+}
+
 // 外枠、印、アイコンの色を差し替える
 GourdTabRail(tabs, index, { index = it },
     track = { shape -> Modifier.background(trackColor, shape) },

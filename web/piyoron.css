@@ -839,17 +839,19 @@
   z-index: 2;
 }
 
-/* Glass: ひょうたんの土台(タブの土台と同じ) */
+/* Glass: ひょうたんの土台(後ろをぼかしたすりガラス) */
 :where([data-piyoron-style="glass"]) :where(.piyo-gourd) {
-  --piyo-s-fill: var(--piyo-glass-tabs-track-fill);
+  --piyo-s-fill: var(--piyo-glass-frost-fill);
+  --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur)) saturate(var(--piyo-glass-backdrop-saturate));
   --piyo-s-edge: var(--piyo-glass-edge);
-  --piyo-s-edge-opacity: var(--piyo-glass-tabs-track-edge-opacity);
+  --piyo-s-edge-opacity: var(--piyo-glass-frost-edge-opacity);
   --piyo-s-ring-color: transparent;
 }
 
 /* Glass: ひょうたんの印(タブのつまみと同じ) */
 :where([data-piyoron-style="glass"]) :where(.piyo-gourd-indicator) {
   --piyo-s-fill: var(--piyo-glass-tabs-thumb-fill);
+  --piyo-s-backdrop: none;
   --piyo-s-edge: var(--piyo-glass-tabs-thumb-edge);
   --piyo-s-edge-opacity: 1;
   --piyo-s-ring-color: var(--piyo-glass-tabs-ring-color);
@@ -874,6 +876,7 @@
 /* ひょうたんとパネルの中のひょうたんは、面を合わせた面で描く */
 :where(.piyo-gourd-panel > .piyo-gourd) {
   --piyo-s-fill: transparent;
+  --piyo-s-backdrop: none;
   --piyo-s-edge-opacity: 0;
 }
 

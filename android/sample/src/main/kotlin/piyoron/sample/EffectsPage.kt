@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,12 +34,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import piyoron.components.PiyoButton
+import piyoron.components.PiyoCard
 import piyoron.components.PiyoChipGroup
 import piyoron.components.PiyoIconButton
 import piyoron.core.LocalPiyoTextStyle
 import piyoron.core.Piyo
 import piyoron.core.PiyoText
 import piyoron.core.PiyoTone
+import piyoron.core.piyoBackdropSource
+import piyoron.core.rememberPiyoBackdrop
 import piyoron.effects.genie.GenieVisibility
 import piyoron.effects.genie.genieAnchor
 import piyoron.effects.genie.rememberGenieAnchor
@@ -90,6 +95,10 @@ fun EffectsPage() {
         GourdTabRail(RailTabs, index, { index = it }, orientation = Orientation.Horizontal, bouncy = true)
         Caption("横向き(orientation = Horizontal)")
     }
+    Section("すりガラスのひょうたん") {
+        FrostedRail()
+        Caption("一覧を動かすと、後ろがぼけて透ける(backdrop)")
+    }
     Section("ジニー") {
         GenieDemo()
     }
@@ -119,6 +128,34 @@ private fun RailWithPanel(side: GourdSide, align: GourdAlignment) {
         ) {
             PanelContent(index)
         }
+    }
+}
+
+// 動かせる一覧の上に浮かべた、すりガラスのひょうたん
+@Composable
+private fun FrostedRail() {
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    val backdrop = rememberPiyoBackdrop()
+    Box(Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(16.dp))) {
+        Box(Modifier.fillMaxSize().piyoBackdropSource(backdrop)) {
+            Backdrop()
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                repeat(12) { i ->
+                    PiyoCard(Modifier.fillMaxWidth(), tone = if (i % 3 == 1) PiyoTone.Primary else PiyoTone.Default) { PiyoText("項目 ${i + 1}") }
+                }
+            }
+        }
+        GourdTabRail(
+            RailTabs,
+            index,
+            { index = it },
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp),
+            orientation = Orientation.Horizontal,
+            backdrop = backdrop,
+        )
     }
 }
 

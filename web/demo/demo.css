@@ -70,6 +70,22 @@ main { max-width: 560px; margin: 0 auto; padding: 16px 20px; display: flex; flex
 /* ひょうたんとパネル */
 .rail-stage > .piyo-gourd-panel { position: absolute; inset: 14px; }
 
+/* すりガラスのひょうたんを浮かべる場所 */
+.frost-stage { height: 320px; }
+
+/* すりガラスの後ろで動かす一覧 */
+.frost-list { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow: auto; }
+
+/* 一覧の項目(縮めない) */
+.frost-list > .piyo-card { flex: none; }
+
+/* 色の付いた項目(透け方を見るため) */
+.frost-list > .frost-accent { background: var(--piyo-color-primary); color: var(--piyo-color-content-on-primary); }
+
+/* 浮かべるひょうたんの位置 */
+.frost-rail { position: absolute; right: 0; bottom: 14px; left: 0; display: flex; justify-content: center; pointer-events: none; }
+.frost-rail > .piyo-gourd { pointer-events: auto; }
+
 /* パネルの中身 */
 .panel-content { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; height: 100%; padding: 20px; }
 

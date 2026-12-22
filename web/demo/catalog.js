@@ -585,6 +585,20 @@ function railSection() {
     caption('横向き(orientation = Horizontal)'));
 }
 
+// 動かせる一覧の上に浮かべた、すりガラスのひょうたんのまとまり
+function frostedSection() {
+  const el = railElement(true);
+  let rail = null;
+  queueMicrotask(() => {
+    rail = new GourdTabRail(el, {});
+  });
+  cleanups.push(() => rail?.destroy());
+  const items = Array.from({ length: 12 }, (_, i) => h('div', { className: `piyo-card${i % 3 === 1 ? ' frost-accent' : ''}` }, `項目 ${i + 1}`));
+  return section('すりガラスのひょうたん',
+    h('div', { className: 'rail-stage frost-stage' }, backdrop(), h('div', { className: 'frost-list' }, items), h('div', { className: 'frost-rail' }, el)),
+    caption('一覧を動かすと、後ろがぼけて透ける'));
+}
+
 // ジニーのまとまり
 function genieSection() {
   let visible = true;
@@ -614,7 +628,7 @@ function renderPage() {
   cleanups = [];
   const sections = state.page === 0
     ? [buttonSection(), chipSection(), tabsSection(), menuSection(), cardSection(), pressSection()]
-    : [railPanelSection(), railSection(), genieSection()];
+    : [railPanelSection(), railSection(), frostedSection(), genieSection()];
   pageBox.replaceChildren(...sections);
 }
 

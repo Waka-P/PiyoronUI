@@ -379,6 +379,8 @@
   --piyo-glass-ring-offset-y: 2px;
   --piyo-glass-backdrop-blur: 12px;
   --piyo-glass-backdrop-saturate: 1.4;
+  --piyo-glass-frost-fill: linear-gradient(180deg, color-mix(in srgb, var(--piyo-color-surface) 70%, transparent) 0%, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 5%, var(--piyo-color-surface)) 65%, transparent) 100%);
+  --piyo-glass-frost-edge-opacity: 0.6;
   --piyo-glass-tone-primary-fill: color-mix(in srgb, var(--piyo-color-primary) 85%, transparent);
   --piyo-glass-tone-primary-fill-hover: color-mix(in srgb, var(--piyo-color-primary-strong) 85%, transparent);
   --piyo-glass-tone-danger-fill: color-mix(in srgb, var(--piyo-color-danger) 92%, transparent);

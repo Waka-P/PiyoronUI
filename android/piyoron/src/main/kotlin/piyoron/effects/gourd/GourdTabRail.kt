@@ -57,12 +57,15 @@ import piyoron.core.LocalPiyoContentColor
 import piyoron.core.LocalPiyoReduceMotion
 import piyoron.core.Piyo
 import piyoron.core.PiyoChangingShape
+import piyoron.core.PiyoBackdrop
 import piyoron.core.PiyoIcon
 import piyoron.core.PiyoState
 import piyoron.core.PiyoTone
 import piyoron.core.SurfaceRole
 import piyoron.core.focusRing
 import piyoron.core.lerp
+import piyoron.core.canBlurBackdrop
+import piyoron.core.piyoBackdropBlur
 import piyoron.core.piyoSurface
 import piyoron.core.dragSelect
 import piyoron.core.dragSelectItem
@@ -72,6 +75,7 @@ import piyoron.core.rememberPiyoState
 import piyoron.effects.genie.GenieFrame
 import piyoron.effects.genie.genie
 import piyoron.effects.genie.reportGenieAnchor
+import piyoron.tokens.GlassTokens
 import piyoron.tokens.PiyoTokens
 import kotlin.math.PI
 import kotlin.math.abs
@@ -93,9 +97,16 @@ data class GourdIconColors(val selected: Color, val unselected: Color)
 // ひょうたん型のタブの既定値
 object GourdTabRailDefaults {
 
-    // ひょうたんの外枠(現在のスタイルの面)
+    // ひょうたんの外枠(現在のスタイルの面)。backdrop を渡すと、後ろをぼかしたすりガラスにする
     @Composable
-    fun Track(shape: Shape): Modifier = Modifier.piyoSurface(shape, SurfaceRole.TabTrack)
+    fun Track(shape: Shape, backdrop: PiyoBackdrop? = null): Modifier =
+        if (backdrop != null && Piyo.style.frosted && canBlurBackdrop) {
+            Modifier
+                .piyoBackdropBlur(backdrop, shape, GlassTokens.Backdrop.Blur, GlassTokens.Backdrop.Saturate)
+                .piyoSurface(shape, SurfaceRole.FrostedTrack)
+        } else {
+            Modifier.piyoSurface(shape, SurfaceRole.TabTrack)
+        }
 
     // 選んだ項目の印(現在のスタイルの面)。shape は動きに合わせて変わる印の形
     @Composable
@@ -384,6 +395,7 @@ private fun RailButton(
 }
 
 // ひょうたん型のタブ(縦か横に並ぶ丸ボタンを、くびれのある形で包む)。bouncy で弾み、buttonSize で大きさ、track、indicator、iconColors で見た目を変える
+// backdrop(後ろの中身)を渡すと、外枠がすりガラスになる(Glass、Android 12 以上)
 @Composable
 fun GourdTabRail(
     tabs: List<GourdTab>,
@@ -392,7 +404,8 @@ fun GourdTabRail(
     modifier: Modifier = Modifier,
     orientation: Orientation = Orientation.Vertical,
     bouncy: Boolean = false,
-    track: @Composable (Shape) -> Modifier = { GourdTabRailDefaults.Track(it) },
+    backdrop: PiyoBackdrop? = null,
+    track: @Composable (Shape) -> Modifier = { GourdTabRailDefaults.Track(it, backdrop) },
     indicator: @Composable (Shape) -> Unit = { GourdTabRailDefaults.Indicator(it) },
     iconColors: GourdIconColors? = null,
     buttonSize: Dp = PiyoTokens.Gourd.ButtonSize,

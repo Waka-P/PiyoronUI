@@ -410,6 +410,25 @@ function RailSection() {
   );
 }
 
+// 動かせる一覧の上に浮かべた、すりガラスのひょうたんのまとまり
+function FrostedSection({ colorKey }) {
+  const [value, setValue] = useState('home');
+  return (
+    <Section title="すりガラスのひょうたん">
+      <div className="rail-stage frost-stage">
+        <Backdrop colorKey={colorKey} />
+        <div className="frost-list">
+          {Array.from({ length: 12 }, (_, i) => <PiyoCard key={i} className={i % 3 === 1 ? 'frost-accent' : undefined}>項目 {i + 1}</PiyoCard>)}
+        </div>
+        <div className="frost-rail">
+          <PiyoGourdTabs items={RAIL} value={value} onValueChange={setValue} orientation="horizontal" />
+        </div>
+      </div>
+      <Caption>一覧を動かすと、後ろがぼけて透ける</Caption>
+    </Section>
+  );
+}
+
 // ジニーのまとまり
 function GenieSection() {
   const [visible, setVisible] = useState(true);
@@ -476,6 +495,7 @@ function App() {
             <>
               <RailPanelSection colorKey={colorKey} />
               <RailSection />
+              <FrostedSection colorKey={colorKey} />
               <GenieSection />
             </>
           )}

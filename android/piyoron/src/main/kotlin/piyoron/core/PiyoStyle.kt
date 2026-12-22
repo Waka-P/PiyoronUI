@@ -13,7 +13,7 @@ import piyoron.style.plain.PlainStyle
 import piyoron.tokens.PiyoTokens
 
 // 面の種類。スタイルはこれを見て描き分ける
-enum class SurfaceRole { Button, Chip, TabTrack, TabThumb, Card, ClickableCard, Field, Menu, MenuItem, Divider }
+enum class SurfaceRole { Button, Chip, TabTrack, FrostedTrack, TabThumb, Card, ClickableCard, Field, Menu, MenuItem, Divider }
 
 // 色の調子
 enum class PiyoTone { Default, Primary, Danger }
@@ -31,6 +31,9 @@ data class PiyoState(
 // 見た目のスタイル。部品は面の描画と文字色をここに頼む
 @Stable
 interface PiyoStyle {
+
+    // すりガラスの面(FrostedTrack)を持つか。持たないスタイルは後ろをぼかさない
+    val frosted: Boolean get() = false
 
     // 面(塗り、枠、影)を描く。fill を渡すと、塗りの色だけを部品側の色にする
     @Composable
@@ -71,7 +74,7 @@ internal fun baseContentColor(role: SurfaceRole, state: PiyoState, tone: PiyoTon
             state.hovered -> roles.primary
             else -> roles.contentMuted
         }
-        SurfaceRole.TabTrack, SurfaceRole.TabThumb -> if (state.selected) roles.contentSelected else roles.contentMuted
+        SurfaceRole.TabTrack, SurfaceRole.FrostedTrack, SurfaceRole.TabThumb -> if (state.selected) roles.contentSelected else roles.contentMuted
         SurfaceRole.Card, SurfaceRole.ClickableCard -> if (tone == PiyoTone.Default) roles.contentDefault else roles.contentOnPrimary
         SurfaceRole.Menu, SurfaceRole.Divider -> roles.contentDefault
         SurfaceRole.MenuItem -> when {
@@ -83,7 +86,7 @@ internal fun baseContentColor(role: SurfaceRole, state: PiyoState, tone: PiyoTon
     val duration = when {
         Piyo.reduceMotion -> 0
         role == SurfaceRole.MenuItem -> PiyoTokens.Menu.ItemDuration
-        role == SurfaceRole.TabTrack || role == SurfaceRole.TabThumb -> PiyoTokens.Duration.Segmented
+        role == SurfaceRole.TabTrack || role == SurfaceRole.FrostedTrack || role == SurfaceRole.TabThumb -> PiyoTokens.Duration.Segmented
         else -> PiyoTokens.Duration.Toggle
     }
     return animateColorAsState(target, tween(duration), label = "content").value

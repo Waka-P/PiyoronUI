@@ -46,6 +46,8 @@ import piyoron.tokens.glassColors
 // ガラス風のスタイル(塗り + スイープグラデーションの枠 + 線状の影)
 internal object GlassStyle : PiyoStyle {
 
+    override val frosted: Boolean = true
+
     // role ごとにガラスの面を組み立てる
     @Composable
     override fun Modifier.surface(shape: Shape, role: SurfaceRole, state: PiyoState, tone: PiyoTone, fill: Color?): Modifier {
@@ -56,6 +58,7 @@ internal object GlassStyle : PiyoStyle {
             SurfaceRole.Field -> fieldLook(roles, glass, state)
             SurfaceRole.Chip -> chipLook(roles, glass, state)
             SurfaceRole.TabTrack -> trackLook(roles, glass)
+            SurfaceRole.FrostedTrack -> frostedTrackLook(roles, glass)
             SurfaceRole.TabThumb -> thumbLook(roles, glass)
             SurfaceRole.Card -> cardLook(roles, glass, clickable = false, tone = tone)
             SurfaceRole.ClickableCard -> cardLook(roles, glass, clickable = true, tone = tone)
@@ -247,6 +250,14 @@ private fun trackLook(roles: PiyoColorRoles, glass: GlassColors) = GlassLook(
     shadows = emptyList(),
     ring = null,
     edge = sweepEdge(roles.edgeStops, GlassTokens.Tabs.TrackEdgeOpacity),
+)
+
+// すりガラスの土台(後ろのぼかしの上に、半透明の白を重ねる)
+private fun frostedTrackLook(roles: PiyoColorRoles, glass: GlassColors) = GlassLook(
+    fill = gradientFill(glass.frostFill),
+    shadows = emptyList(),
+    ring = null,
+    edge = sweepEdge(roles.edgeStops, GlassTokens.Frost.EdgeOpacity),
 )
 
 // タブのつまみ(立体的な内側影 + 線状の影。塗りと枠は通常ボタンと選んだチップの中間)
