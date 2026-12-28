@@ -57,17 +57,26 @@
 
 ## すりガラス
 
-ひょうたん単体とタブ(`PiyoTabs`)が、同じ仕組みと見た目を使う。
+Glass の部品は、どれも後ろをぼかす。ひょうたん単体とタブ(`PiyoTabs`)は、土台もすりガラス用の面にする。ほかの部品はぼかしを敷くだけで、塗り、枠、影は変えない。
 
 | 項目 | Android | Web |
 |---|---|---|
-| 使い方 | 後ろの要素に `Modifier.piyoBackdropSource(backdrop)`、ひょうたんに `backdrop = backdrop` | Glass なら自動 |
-| 仕組み | 後ろの要素を層に記録し、ひょうたんの下だけを切り出してぼかす(`PiyoBackdrop.kt`。メニューと共有) | `backdrop-filter` |
-| 効かないとき | Android 11 以下、Plain、`backdrop` なしは、今までの不透明な面 | Plain は今までの面 |
+| 使い方 | `PiyoBackdropBox(background = { ... }) { 部品 }` で囲む。ひょうたんとタブは、後ろの要素に `Modifier.piyoBackdropSource(backdrop)` を付けて `backdrop = backdrop` で渡してもよい | Glass なら自動 |
+| 仕組み | 後ろの要素を層に記録し、部品の下だけを切り出してぼかす(`PiyoBackdrop.kt`。メニューと共有) | `backdrop-filter` |
+| 効かないとき | Android 11 以下、Plain、囲んでいないときは、ぼかさない面 | Plain は今までの面 |
 
 - ひょうたんとタブは `piyoBackdropSource` の外に重ねる(中に置くと自分自身を写してしまう)
 - 背景の色も `piyoBackdropSource` の中で塗る(塗らない所はぼかしが透明になる)
-- `GourdRailPanel` は対象外(面はパネルとひとつながりで、カードと同じ塗り)
+- ぼかしの強さは変えられる(既定 12、0 でぼかさない)。メニューは別の指定(`backdropBlur` / `--piyo-menu-blur`)
+
+  | 範囲 | Android | Web |
+  |---|---|---|
+  | 全体 | `PiyoTheme(backdropBlur = 20.dp)` | React は `<PiyoTheme backdropBlur={20}>`、CSS はテーマの要素に `--piyo-glass-backdrop-blur: 20px` |
+  | 一部 | `PiyoBackdropBox(blur = 20.dp)` | その要素に `--piyo-glass-backdrop-blur: 20px` |
+
+- 鮮やかさを上げる(1.4 倍)のはひょうたんとタブだけ
+- 重ねてぼかさないもの: つまみ(タブ、ひょうたん、トグルボタン。下がもう一様な土台)、モーダル(透けない)、Android のカードやパネルの中の部品(面がもうぼかしている)
+- Web は、ぼかした要素が中の `position: fixed` の基準になる。カードの中に画面固定の要素を置かない
 
 ## 向き
 

@@ -78,7 +78,7 @@
 | `Divider` | `menu.divider` | なし | なし | なし | `PiyoMenuDivider` |
 | `Field` | 主な色を面に混ぜる(`field.tint`) | `field.shadow`(内側だけ) | `field.edge`、フォーカス中はスイープ | なし | `PiyoTextField` |
 | `SwitchTrack` | `Field` と同じ。オンは主な色を濃くする(`switch.onTint`) | 同じ | 同じ | なし | `PiyoSwitch` の土台 |
-| `SwitchThumb` | `Button`(Default)と同じ。部品の側で比率ごと縮める | 同じ | 同じ | 同じ | `PiyoSwitch` のつまみ |
+| `SwitchThumb` | `Button`(Default)と同じ。部品の側で比率ごと縮める | 同じ | 同じ | ずれだけ 0.6 倍 | `PiyoSwitch` のつまみ |
 | `Modal` | カードと同じ向きのグラデーション(`modal.fill`。透かさない) | `modal.shadow` | スイープを不透明度 .6。エラーは赤のスイープ | なし | `PiyoModal`、`PiyoErrorModal` |
 
 - 入力欄(`Field`)は、ボタンと分けた。タグより濃い塗りと内側の影で少し凹ませ、外の影は付けない([text-field.md](../components/text-field.md))

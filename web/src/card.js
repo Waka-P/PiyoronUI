@@ -1,5 +1,5 @@
 // カードの角の丸みを、横幅で決める(度合い x 基準の横幅 x (横幅 / 基準の横幅)^growth。短い辺の半分までで、Android の piyoCardShape と同じ)
-// CSS では部品が自分の大きさを知れないので、ここで測って --piyo-card-radius と枠のマスク(--piyo-card-edge-mask)を入れる
+// CSS では部品が自分の大きさを知れないので、ここで測って --piyo-card-radius を入れる
 // 読み込むと自動で始まる。あとから足したカードや、大きさが変わったカードにも効く
 
 // 対象のカード
@@ -16,12 +16,6 @@ export function cardRadius(width, height, roundness, growth = 0.3, base = 240) {
   return Math.round(radius * 10) / 10;
 }
 
-// 半径 r の形の内側に、太さ width の帯を残すマスク(tools/build/css.js の edgeMask と同じ作り)
-export function cardEdgeMask(r, width) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" ry="${r}" fill="none" stroke="#000" stroke-width="${width * 2}"/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
-
 // 1枚のカードの丸みを入れ直す
 function apply(el, width, height) {
   if (!width || !height) return;
@@ -32,10 +26,8 @@ function apply(el, width, height) {
   const baseText = style.getPropertyValue('--piyo-card-roundness-base').trim();
   const base = baseText.endsWith('px') ? parseFloat(baseText) : NaN;
   const r = cardRadius(width, height, roundness, Number.isNaN(growth) ? 0.3 : growth, Number.isNaN(base) || base <= 0 ? 240 : base);
-  const edge = parseFloat(style.getPropertyValue('--piyo-glass-edge-width')) || 1;
   if (el.style.getPropertyValue('--piyo-card-radius') === `${r}px`) return;
   el.style.setProperty('--piyo-card-radius', `${r}px`);
-  el.style.setProperty('--piyo-card-edge-mask', cardEdgeMask(r, edge));
 }
 
 // 始めたかどうか(場所ごと)

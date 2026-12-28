@@ -61,7 +61,7 @@ internal object GlassStyle : PiyoStyle {
             SurfaceRole.TabTrack -> trackLook(roles, glass)
             SurfaceRole.FrostedTrack -> frostedTrackLook(roles, glass)
             SurfaceRole.TabThumb -> thumbLook(roles, glass)
-            SurfaceRole.SwitchThumb -> buttonLook(roles, glass, PiyoState(), PiyoTone.Default)
+            SurfaceRole.SwitchThumb -> switchThumbLook(roles, glass)
             SurfaceRole.Card -> cardLook(roles, glass, clickable = false, tone = tone)
             SurfaceRole.ClickableCard -> cardLook(roles, glass, clickable = true, tone = tone)
             SurfaceRole.SwitchTrack -> switchTrackLook(roles, glass, state)
@@ -292,10 +292,28 @@ private fun thumbLook(roles: PiyoColorRoles, glass: GlassColors) = GlassLook(
     ringOnTop = true,
 )
 
-// スイッチの土台(入力欄と同じ。オンのときは主な色を濃くする)
+// スイッチの土台(入力欄と同じ。オンのときは主な色を濃くするか、塗りボタンの色の並びを重ねる)
 @Composable
-private fun switchTrackLook(roles: PiyoColorRoles, glass: GlassColors, state: PiyoState): GlassLook =
-    sunkenLook(roles, glass, if (state.selected) GlassTokens.Switch.OnTint else GlassTokens.Field.Tint, swept = false, PiyoTokens.Switch.Duration)
+private fun switchTrackLook(roles: PiyoColorRoles, glass: GlassColors, state: PiyoState): GlassLook {
+    val tone = (roles.switchFill ?: roles.toneFill)?.takeIf { it.size >= 2 }
+    val tint = if (state.selected && tone == null) GlassTokens.Switch.OnTint else GlassTokens.Field.Tint
+    val track = sunkenLook(roles, glass, tint, swept = false, PiyoTokens.Switch.Duration)
+    if (tone == null) return track
+    val spec = tween<Float>(if (Piyo.reduceMotion) 0 else PiyoTokens.Switch.Duration, easing = PiyoTokens.Easing.Standard)
+    val on by animateFloatAsState(if (state.selected) 1f else 0f, spec, label = "switchOn")
+    val fill: DrawScope.(Shape) -> Unit = { shape ->
+        track.fill(this, shape)
+        if (on > 0f) fillShape(shape, toneGradient(tone.map { it.copy(alpha = on) }, roles.toneFillAt).toBrush(size))
+    }
+    return GlassLook(fill, track.shadows, track.ring, track.edge)
+}
+
+// スイッチのつまみ(通常のボタンと同じ。線状の影のずれだけ小さくする)
+private fun switchThumbLook(roles: PiyoColorRoles, glass: GlassColors): GlassLook {
+    val button = buttonLook(roles, glass, PiyoState(), PiyoTone.Default)
+    val offset = DpOffset(GlassTokens.Switch.RingOffsetX, GlassTokens.Switch.RingOffsetY)
+    return GlassLook(button.fill, button.shadows, Ring(roles.ringShadow, GlassTokens.Ring.Width, GlassTokens.Ring.Blur, offset), button.edge)
+}
 
 // モーダルの面(透けない塗り、ボタンと同じ枠、2段の外の影)。Danger は枠を赤くする
 private fun modalLook(roles: PiyoColorRoles, glass: GlassColors, tone: PiyoTone) = GlassLook(

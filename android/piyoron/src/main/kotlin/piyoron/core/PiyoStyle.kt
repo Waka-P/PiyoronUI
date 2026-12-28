@@ -53,7 +53,10 @@ interface PiyoStyle {
     }
 }
 
-// 現在のスタイルで面を描く
+// 後ろをぼかす面。土台は backdrop の引数で、メニューは自分でぼかす。つまみはぼかした土台の上、モーダルは透けない
+private val FrostedRoles = setOf(SurfaceRole.Button, SurfaceRole.Chip, SurfaceRole.Card, SurfaceRole.ClickableCard, SurfaceRole.Field, SurfaceRole.SwitchTrack)
+
+// 現在のスタイルで面を描く(Glass では、後ろの中身があればぼかして敷く)
 @Composable
 fun Modifier.piyoSurface(
     shape: Shape,
@@ -61,13 +64,18 @@ fun Modifier.piyoSurface(
     state: PiyoState = PiyoState(),
     tone: PiyoTone = PiyoTone.Default,
     fill: Color? = null,
-): Modifier = with(Piyo.style) { this@piyoSurface.surface(shape, role, state, tone, fill) }
+): Modifier {
+    val backdrop = LocalPiyoBackdrop.current
+    // 今の見た目を変えないよう、鮮やかさはそのままにする
+    val base = if (backdrop != null && role in FrostedRoles && canFrost()) piyoBackdropBlur(backdrop, shape, Piyo.backdropBlur, 1f) else this
+    return with(Piyo.style) { base.surface(shape, role, state, tone, fill) }
+}
 
 // すりガラスの土台を敷く。backdrop がない、スタイルか端末が対応していないときは、ふつうの土台にする
 @Composable
 internal fun Modifier.piyoTrackSurface(shape: Shape, backdrop: PiyoBackdrop?): Modifier =
     if (backdrop != null && canFrost()) {
-        piyoBackdropBlur(backdrop, shape, GlassTokens.Backdrop.Blur, GlassTokens.Backdrop.Saturate)
+        piyoBackdropBlur(backdrop, shape, Piyo.backdropBlur, GlassTokens.Backdrop.Saturate)
             .piyoSurface(shape, SurfaceRole.FrostedTrack)
     } else {
         piyoSurface(shape, SurfaceRole.TabTrack)

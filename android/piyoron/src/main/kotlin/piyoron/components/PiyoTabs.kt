@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import piyoron.core.LocalPiyoContentColor
 import piyoron.core.LocalPiyoTextStyle
 import piyoron.core.Piyo
+import piyoron.core.LocalPiyoBackdrop
 import piyoron.core.PiyoBackdrop
 import piyoron.core.PiyoState
 import piyoron.core.PiyoText
@@ -50,7 +51,7 @@ object PiyoTabsDefaults {
 }
 
 // 切り替えのタブ。選んだ項目へつまみが滑る
-// backdrop(後ろの中身)を渡すと、土台がすりガラスになる(Glass、Android 12 以上)
+// backdrop(後ろの中身。PiyoBackdropBox の中では自動)があると、土台がすりガラスになる(Glass、Android 12 以上)
 @Composable
 fun PiyoTabs(
     tabs: List<String>,
@@ -58,7 +59,7 @@ fun PiyoTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    backdrop: PiyoBackdrop? = null,
+    backdrop: PiyoBackdrop? = LocalPiyoBackdrop.current,
     indicator: @Composable () -> Unit = { PiyoTabsDefaults.Indicator() },
 ) {
     val count = tabs.size.coerceAtLeast(1)

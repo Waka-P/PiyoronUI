@@ -650,7 +650,7 @@ function railSection() {
     caption('横向き(orientation = Horizontal)'));
 }
 
-// 動かせる一覧の上に浮かべた、すりガラスのタブとひょうたんのまとまり
+// 動かせる一覧の上に浮かべた、すりガラスの部品のまとまり
 function frostedSection() {
   const bar = tabs(['すべて', '未読', '既読'], 0, () => {});
   const el = railElement(true);
@@ -660,9 +660,15 @@ function frostedSection() {
   });
   cleanups.push(() => rail?.destroy());
   const items = Array.from({ length: 12 }, (_, i) => h('div', { className: `piyo-card${i % 3 === 1 ? ' piyo-primary' : ''}` }, `項目 ${i + 1}`));
-  return section('すりガラスのタブとひょうたん',
-    h('div', { className: 'rail-stage frost-stage' }, backdrop(), h('div', { className: 'frost-list' }, items), bar, h('div', { className: 'frost-rail' }, el)),
-    caption('一覧を動かすと、後ろがぼけて透ける'));
+  const parts = h('div', { className: 'frost-parts' },
+    h('div', { className: 'row' }, button('ボタン'), chipGroup(['選ぶ', '選ばない'], '選ぶ', () => {}), switchRow('', { checked: true })),
+    field('入力欄'), h('div', { className: 'piyo-card' }, 'カード'));
+  const stage = h('div', { className: 'rail-stage frost-stage' }, backdrop(), h('div', { className: 'frost-list' }, items), parts, bar, h('div', { className: 'frost-rail' }, el));
+  return section('すりガラス',
+    caption('ぼかしの強さ(--piyo-glass-backdrop-blur)'),
+    chipGroup([0, 4, 12, 24], 12, (v) => stage.style.setProperty('--piyo-glass-backdrop-blur', `${v}px`)),
+    stage,
+    caption('一覧を動かすと、どの部品も後ろがぼけて透ける'));
 }
 
 // ジニーのまとまり

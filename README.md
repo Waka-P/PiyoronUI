@@ -78,6 +78,7 @@ setContent {
 | `PiyoTheme(seed = color, style = PiyoStyle.Glass)` | ガラス風にする |
 | `PiyoTheme(preset = PiyoPreset.Mint)` | プリセット: Ocean、Mint、Rose、Violet、Amber、Gold、Bubble |
 | `PiyoTheme(seed = color, shapes = PiyoShapes(cardRoundness = 0.1f))` | カードの丸みを変える |
+| `PiyoTheme(seed = color, style = PiyoStyle.Glass, backdropBlur = 20.dp)` | すりガラスのぼかしの強さを変える(既定 12dp、0 でぼかさない) |
 | `PiyoTheme(seed = color, pressMotion = PiyoPressMotion(touchShrink = 3.dp))` | 押したときの動きの既定を変える |
 | `Piyo.colors.primary`、`Piyo.shapes.pill` | テーマの色や形を取り出す |
 
@@ -169,12 +170,10 @@ Modifier.piyoClickable(onClick = {}, motion = PiyoPressMotion(hoverGrow = 4.dp, 
 // ひょうたん型のタブ(縦・横)。大きさは buttonSize で変える(既定は 48dp)
 GourdTabRail(tabs, index, { index = it }, orientation = Orientation.Horizontal)
 
-// すりガラス。後ろの中身(背景の色も含む)に印を付けて渡す(Glass、Android 12 以上)
-val backdrop = rememberPiyoBackdrop()
-Box {
-    Box(Modifier.fillMaxSize().piyoBackdropSource(backdrop)) { /* 一覧など */ }
-    GourdTabRail(tabs, index, { index = it }, Modifier.align(Alignment.BottomCenter), backdrop = backdrop)
-    PiyoTabs(names, page, { page = it }, Modifier.align(Alignment.TopCenter), backdrop = backdrop)   // タブも同じ
+// すりガラス。background の上に置いた Glass の部品は、すべて後ろをぼかす(Android 12 以上。背景の色も background で塗る)
+PiyoBackdropBox(background = { /* 一覧など */ }, Modifier.fillMaxSize()) {
+    GourdTabRail(tabs, index, { index = it }, Modifier.align(Alignment.BottomCenter))
+    PiyoButton("追加", onAdd, Modifier.align(Alignment.Center))
 }
 
 // 外枠、印、アイコンの色を差し替える

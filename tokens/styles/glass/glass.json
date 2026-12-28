@@ -125,7 +125,9 @@
     },
     "switch": {
       "$description": "スイッチ。土台は入力欄(field.*)、つまみは通常のボタンと同じ",
-      "onTint": { "$type": "number", "$description": "オンの土台に主な色を混ぜる割合(オフは field.tint)", "$value": 0.36 }
+      "onTint": { "$type": "number", "$description": "オンの土台に主な色を混ぜる割合(オフは field.tint)", "$value": 0.7 },
+      "ringOffsetX": { "$type": "dimension", "$description": "つまみの線状の影のずれ(縮める前の値。ボタンの 0.6 倍)", "$value": 0.6 },
+      "ringOffsetY": { "$type": "dimension", "$value": 1.2 }
     },
     "modal": {
       "fill": {

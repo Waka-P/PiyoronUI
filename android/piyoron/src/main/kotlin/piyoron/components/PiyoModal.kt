@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import piyoron.core.LocalPiyoBackdrop
 import piyoron.core.LocalPiyoContentColor
 import piyoron.core.LocalPiyoOverlay
 import piyoron.core.LocalPiyoTextStyle
@@ -125,6 +126,7 @@ private fun ModalFrame(
                 // 中のメニューが、後ろの画面ではなくこの窓に出るようにする
                 CompositionLocalProvider(
                     LocalPiyoOverlay provides null,
+                    LocalPiyoBackdrop provides null,
                     LocalPiyoContentColor provides Piyo.style.contentColor(SurfaceRole.Modal, PiyoState(), tone),
                 ) {
                     PiyoOverlayHost { ModalBody(title, message, tone, content, actions) }

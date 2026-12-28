@@ -57,7 +57,11 @@ internal object PlainStyle : PiyoStyle {
 // role と状態ごとの塗りの色
 private fun plainFill(roles: PiyoColorRoles, role: SurfaceRole, state: PiyoState, tone: PiyoTone): Color = when (role) {
     SurfaceRole.Field -> sunkenFill(roles, if (state.focused) PlainTokens.Field.TintFocus else PlainTokens.Field.Tint)
-    SurfaceRole.SwitchTrack -> sunkenFill(roles, if (state.selected) PlainTokens.Switch.OnTint else PlainTokens.Field.Tint)
+    SurfaceRole.SwitchTrack -> if (state.selected) {
+        mixSrgb(roles.toneFill?.takeIf { it.isNotEmpty() }?.let { plainToneFill(it, hovered = false) } ?: roles.primary, roles.surface, PlainTokens.Switch.OnTint)
+    } else {
+        sunkenFill(roles, PlainTokens.Field.Tint)
+    }
     SurfaceRole.Button -> when (tone) {
         PiyoTone.Default -> roles.fillSelectedBottom
         PiyoTone.Primary -> roles.toneFill?.takeIf { it.isNotEmpty() }?.let { plainToneFill(it, state.hovered) } ?: if (state.hovered) roles.primaryStrong else roles.primary

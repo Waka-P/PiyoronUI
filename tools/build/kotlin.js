@@ -195,6 +195,8 @@ function rolesFile(t, pkg) {
     '    val toneFill: List<Color>? = null,',
     '    // toneFill の各色の位置(0〜1)。null なら等間隔',
     '    val toneFillAt: List<Float>? = null,',
+    '    // オンのスイッチの塗りの色の並び(文字が載らないので明るい色。位置は toneFillAt)。null なら toneFill',
+    '    val switchFill: List<Color>? = null,',
     ')',
     '',
     '// シード色から全roleを作る。danger / ok / warn は任意で上書きできる',
@@ -209,6 +211,7 @@ function rolesFile(t, pkg) {
     '    toneUsesEdge: Boolean = false,',
     '    toneFill: List<Color>? = null,',
     '    toneFillAt: List<Float>? = null,',
+    '    switchFill: List<Color>? = null,',
     '): PiyoColorRoles {',
     '    val o = overrides.mapValues { Rgba.of(it.value) }',
     ...body,
@@ -222,6 +225,7 @@ function rolesFile(t, pkg) {
     '        toneEdge = if (toneUsesEdge) stops else null,',
     '        toneFill = toneFill,',
     '        toneFillAt = toneFillAt,',
+    '        switchFill = switchFill,',
     '    )',
     '}',
     '',
@@ -233,9 +237,9 @@ function presetsFile(t, pkg) {
   const entries = Object.entries(t.presets).map(([name, p]) => {
     const o = Object.entries(p.overrides).map(([k, v]) => `"${k}" to Color(${argbLiteral(v)})`);
     const e = p.edge ? `listOf(${p.edge.map((s) => `${flt(s.angle / 360)} to Color(${argbLiteral(s.color)})`).join(', ')})` : 'null';
-    const f = p.toneFill ? `listOf(${p.toneFill.map((c) => `Color(${argbLiteral(c)})`).join(', ')})` : 'null';
+    const [f, sw] = [p.toneFill, p.switchFill].map((list) => (list ? `listOf(${list.map((c) => `Color(${argbLiteral(c)})`).join(', ')})` : 'null'));
     const at = p.toneFillAt ? `listOf(${p.toneFillAt.map(flt).join(', ')})` : 'null';
-    return `    ${pascal(name)}(Color(${argbLiteral(p.seed)}), mapOf(${o.join(', ')}), ${e}, ${!!p.toneUsesEdge}, ${f}, ${at}),`;
+    return `    ${pascal(name)}(Color(${argbLiteral(p.seed)}), mapOf(${o.join(', ')}), ${e}, ${!!p.toneUsesEdge}, ${f}, ${at}, ${sw}),`;
   });
   return [
     HEADER,
@@ -251,11 +255,12 @@ function presetsFile(t, pkg) {
     '    internal val toneUsesEdge: Boolean,',
     '    internal val toneFill: List<Color>?,',
     '    internal val toneFillAt: List<Float>?,',
+    '    internal val switchFill: List<Color>?,',
     ') {',
     ...entries.map((e, i) => (i === entries.length - 1 ? e.replace(/,$/, ';') : e)),
     '',
     '    // このプリセットの全roleを作る',
-    '    fun roles(): PiyoColorRoles = generateRoles(seed, overrides, edge, toneUsesEdge, toneFill, toneFillAt)',
+    '    fun roles(): PiyoColorRoles = generateRoles(seed, overrides, edge, toneUsesEdge, toneFill, toneFillAt, switchFill)',
     '}',
     '',
   ].join('\n');

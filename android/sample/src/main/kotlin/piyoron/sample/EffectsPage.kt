@@ -35,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import piyoron.components.PiyoButton
 import piyoron.components.PiyoCard
+import piyoron.components.PiyoChip
+import piyoron.components.PiyoSwitch
+import piyoron.components.PiyoTextField
 import piyoron.components.PiyoTabs
 import piyoron.components.PiyoChipGroup
 import piyoron.components.PiyoIconButton
@@ -42,8 +45,7 @@ import piyoron.core.LocalPiyoTextStyle
 import piyoron.core.Piyo
 import piyoron.core.PiyoText
 import piyoron.core.PiyoTone
-import piyoron.core.piyoBackdropSource
-import piyoron.core.rememberPiyoBackdrop
+import piyoron.core.PiyoBackdropBox
 import piyoron.effects.genie.GenieVisibility
 import piyoron.effects.genie.genieAnchor
 import piyoron.effects.genie.rememberGenieAnchor
@@ -96,9 +98,9 @@ fun EffectsPage() {
         GourdTabRail(RailTabs, index, { index = it }, orientation = Orientation.Horizontal, bouncy = true)
         Caption("横向き(orientation = Horizontal)")
     }
-    Section("すりガラスのタブとひょうたん") {
+    Section("すりガラス") {
         FrostedRail()
-        Caption("一覧を動かすと、後ろがぼけて透ける(backdrop)")
+        Caption("一覧を動かすと、どの部品も後ろがぼけて透ける(PiyoBackdropBox)")
     }
     Section("ジニー") {
         GenieDemo()
@@ -132,14 +134,18 @@ private fun RailWithPanel(side: GourdSide, align: GourdAlignment) {
     }
 }
 
-// 動かせる一覧の上に浮かべた、すりガラスのタブとひょうたん
+// 動かせる一覧の上に浮かべた、すりガラスの部品
 @Composable
 private fun FrostedRail() {
     var index by rememberSaveable { mutableIntStateOf(0) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val backdrop = rememberPiyoBackdrop()
-    Box(Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(16.dp))) {
-        Box(Modifier.fillMaxSize().piyoBackdropSource(backdrop)) {
+    var on by rememberSaveable { mutableStateOf(true) }
+    var text by rememberSaveable { mutableStateOf("") }
+    var blur by rememberSaveable { mutableIntStateOf(12) }
+    Caption("ぼかしの強さ(blur)")
+    PiyoChipGroup(listOf(0, 4, 12, 24), blur, { blur = it }, label = { "$it" })
+    PiyoBackdropBox(
+        background = {
             Backdrop()
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
@@ -149,13 +155,25 @@ private fun FrostedRail() {
                     PiyoCard(Modifier.fillMaxWidth(), tone = if (i % 3 == 1) PiyoTone.Primary else PiyoTone.Default) { PiyoText("項目 ${i + 1}") }
                 }
             }
+        },
+        modifier = Modifier.fillMaxWidth().height(420.dp).clip(RoundedCornerShape(16.dp)),
+        blur = blur.dp,
+    ) {
+        Column(Modifier.align(Alignment.Center).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                PiyoButton("ボタン", {})
+                PiyoChip("選ぶ", on, { on = !on })
+                PiyoChip("選ぶ", !on, { on = !on })
+                PiyoSwitch(on, { on = it })
+            }
+            PiyoTextField(text, { text = it }, Modifier.fillMaxWidth(), placeholder = "入力欄")
+            PiyoCard(Modifier.fillMaxWidth()) { PiyoText("カード") }
         }
         PiyoTabs(
             listOf("すべて", "未読", "既読"),
             tab,
             { tab = it },
             Modifier.align(Alignment.TopCenter).padding(14.dp).fillMaxWidth(),
-            backdrop = backdrop,
         )
         GourdTabRail(
             RailTabs,
@@ -163,7 +181,6 @@ private fun FrostedRail() {
             { index = it },
             Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp),
             orientation = Orientation.Horizontal,
-            backdrop = backdrop,
         )
     }
 }

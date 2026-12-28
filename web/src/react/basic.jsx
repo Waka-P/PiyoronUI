@@ -31,14 +31,16 @@ export function useControllable(value, defaultValue, onChange) {
 export const ThemeContext = createContext(null);
 
 // テーマ(中の部品にスタイルと色を渡す)。style の既定は plain(ガラスは 'glass')。preset はプリセットの名前、seed はシード色、reduceMotion で動きを減らす
-export function PiyoTheme({ style = 'plain', preset, seed, reduceMotion, pressMotion, className, children, ...props }) {
+// backdropBlur はすりガラスのぼかしの強さ(px。0 でぼかさない)
+export function PiyoTheme({ style = 'plain', preset, seed, reduceMotion, pressMotion, backdropBlur, className, children, ...props }) {
   const [element, setElement] = useState(null);
   useLayoutEffect(() => {
     if (element && seed) setPiyoSeed(seed, { element });
     else if (element) setPiyoPreset(preset ?? 'ocean', { element });
   }, [element, seed, preset]);
+  const vars = { ...(pressMotion && piyoPressStyle(pressMotion)), ...(backdropBlur != null && { '--piyo-glass-backdrop-blur': `${backdropBlur}px` }) };
   return (
-    <div ref={setElement} data-piyoron-style={style} data-piyoron-reduce-motion={reduceMotion ? 'true' : undefined} className={className} style={pressMotion && piyoPressStyle(pressMotion)} {...props}>
+    <div ref={setElement} data-piyoron-style={style} data-piyoron-reduce-motion={reduceMotion ? 'true' : undefined} className={className} style={vars} {...props}>
       <ThemeContext.Provider value={element}>{children}</ThemeContext.Provider>
     </div>
   );

@@ -87,16 +87,15 @@ npm install piyoron-ui
 |---|---|
 | `--piyo-s-fill` | 塗り |
 | `--piyo-s-shadow` | 外の影(box-shadow) |
-| `--piyo-s-backdrop` | 後ろのぼかし(JS が描く面だけ。メニューとひょうたんで使う。タブは CSS の `backdrop-filter`) |
+| `--piyo-s-backdrop` | 後ろのぼかし(強さは `--piyo-glass-backdrop-blur` で変える。既定 12px。`none` でぼかさない) |
 | `--piyo-s-edge` / `--piyo-s-edge-opacity` | 枠(スイープのグラデーション)と濃さ |
-| `--piyo-s-edge-mask` | 枠の形(角の丸みごとのマスク。`--piyo-glass-edge-mask-pill`、`-sm`、`-md`、`-lg`) |
 | `--piyo-s-ring-color` / `-width` / `-blur` / `-x` / `-y` | 線状の影 |
 
-枠は `::before` に、形の内側に太さ 1px の帯を残す SVG の線のマスクをかけて描く。線状の影は `::after` をずらしてぼかす。
+枠は `::before` に透明な `border`(1px)を付け、枠線の範囲だけに切り抜いて描く。線状の影は `::after` をずらしてぼかす。
 
-- マスクは角の丸みのトークンから生成する(`tokens.css`)。ピル形と円は `ry="50%"` の1つで、大きさに関係なく使える
-- 部品の角の丸みを変えたときは、`--piyo-s-edge-mask` も合わせる
-- 前の「外の形から内の形を抜く」マスクは、ブラウザの倍率によって上下と左右の太さがずれた(125% で左右 1.13px、上下 0.81px など)。線のマスクでは四方がそろう
+- 角の丸みは部品の `border-radius` を受け継ぐ。変えても、ほかに合わせるものはない
+- 太さは `border` に任せる。ブラウザが画面の画素にそろえるので、幅や倍率によらず四方が同じになる(125% で 0.8px、150% で 0.67px に切り捨て)
+- 前の SVG の線のマスクは、幅に端数があると右の線が細くなった(150% で 0.33px、200% では消えた)。`padding` で抜くマスクも、上下と左右の太さがずれた
 - 部品の位置や大きさに px の端数があると、その縁はぼけて薄く見える。Android(Compose)は位置を整数の画素に丸めるので起きない。Web 版でも、選ぶボタンの余白とカードの余白は整数の px に丸めている。使う側でも、行の高さなどは整数の px にするとよい
 
 ## 使い方(JS)
@@ -178,7 +177,7 @@ import { PiyoTheme, PiyoButton, PiyoChipGroup, PiyoChipItem, PiyoTabs, PiyoMenu,
 
 | 部品 | 中で使うもの |
 |---|---|
-| `PiyoTheme` | `preset` か `seed`(シード色)、`reduceMotion`。メニューはこの中に出す |
+| `PiyoTheme` | `preset` か `seed`(シード色)、`reduceMotion`、`backdropBlur`(すりガラスのぼかしの強さ。px)。メニューはこの中に出す |
 | `PiyoButton` / `PiyoCard` / `PiyoChip` | ふつうの `button` / `div`。円のボタンは `size`、`iconSize` |
 | `PiyoChipGroup` / `PiyoChipItem` | Radix の ToggleGroup(矢印キーで移れる) |
 | `PiyoTabs` / `PiyoTabPanel` | Radix の Tabs。`disabled` で全体を無効にする |
@@ -225,7 +224,7 @@ React 版を使うときは、`react`、`react-dom`、`@radix-ui/react-tabs`、`
 | 開閉中のメニューの後ろのぼかし | 薄くしている間は効かないことがある | 親を半透明にすると、ブラウザが後ろのぼかしを切る |
 | 選ぶボタンとボタンの文字の行の高さ | 1(文字の大きさと同じ) | Android は書体の行の高さで決まり、端末で変わる。近い値に固定した |
 | 1文字の選ぶボタンの横の間隔 | 押せる範囲の余白は縦だけ。幅が 48px より狭い選ぶボタンは、Android 版より横の間隔が数 px 狭い | 中身の幅に合わせた余白は CSS で付けられない |
-| タブのすりガラス | Glass なら自動(Android は `backdrop` を渡す) | ブラウザには後ろをぼかす仕組みがある |
+| タブのすりガラス | Glass なら自動(Android は `PiyoBackdropBox` で囲む) | ブラウザには後ろをぼかす仕組みがある |
 | すりガラスのタブとひょうたんの枠 | 不透明度 .3(Android の `backdrop` ありは .6)。濃くするときは、要素に `--piyo-s-edge-opacity` を付ける | Web はどこに置いてもすりガラスになる。.6 だと、ふつうに置いたときに Android 版の .3 より濃く見える |
 | 大きさの変化 | 高さだけ | 横幅は並べ方で決まることが多く、画面の大きさの変化と見分けにくい |
 | 入力欄の `drawBehindText` | ない | ブラウザの入力欄では、文字の位置を取れない |

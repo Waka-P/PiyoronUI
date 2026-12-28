@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cardRadius, cardEdgeMask } from '../src/card.js';
+import { cardRadius } from '../src/card.js';
 
 // 基準のカード(240x150、度合い 0.0833)は角丸 20
 test('baseCard', () => {
@@ -24,13 +24,6 @@ test('shortCardKeepsRadius', () => {
 test('growthEnds', () => {
   assert.equal(cardRadius(400, 300, 0.1, 1), 40);
   assert.equal(cardRadius(400, 300, 0.1, 0), 24);
-});
-
-// 枠のマスクは半径と太さを持つ
-test('edgeMask', () => {
-  const mask = decodeURIComponent(cardEdgeMask(20, 1));
-  assert.ok(mask.includes('ry="20"'));
-  assert.ok(mask.includes('stroke-width="2"'));
 });
 
 // 基準の横幅が 0 以下なら、既定の 240 で求める(角が壊れない)

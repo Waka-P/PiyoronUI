@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
+import piyoron.core.LocalPiyoBackdrop
 import piyoron.core.LocalPiyoContentColor
 import piyoron.core.Piyo
 import piyoron.core.PiyoState
@@ -100,14 +101,13 @@ private fun CardFrame(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val color = Piyo.style.contentColor(role, state, tone)
-    CompositionLocalProvider(LocalPiyoContentColor provides color) {
-        Column(
-            modifier = modifier
-                .reportGenieAnchor(shape)
-                .piyoSurface(shape, role, state, tone)
-                .piyoAnimateSize(animateSize)
-                .padding(contentPadding),
-            content = content,
-        )
+    Column(
+        modifier = modifier
+            .reportGenieAnchor(shape)
+            .piyoSurface(shape, role, state, tone)
+            .piyoAnimateSize(animateSize)
+            .padding(contentPadding),
+    ) {
+        CompositionLocalProvider(LocalPiyoContentColor provides color, LocalPiyoBackdrop provides null) { content() }
     }
 }

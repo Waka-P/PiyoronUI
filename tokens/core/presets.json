@@ -27,6 +27,7 @@
     "seed": "#71ADDA",
     "overrides": {"contentSelected": "#3376A6"},
     "toneUsesEdge": true, "toneFill": ["#C797CF", "#BF99D6", "#5FB9D6", "#73BBAE"], "toneFillAt": [0, 0.22, 0.67, 1],
+    "switchFill": ["#DDA2E6", "#CFA3EE", "#62C9EA", "#74D0BF"],
     "edge": [
       { "angle": 0, "color": "#C5C1F5" },
       { "angle": 35, "color": "#9FCEF2" },

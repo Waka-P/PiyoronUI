@@ -90,7 +90,7 @@ function paletteDecls(semantic, input, prefix) {
 }
 
 // Glass の宣言の並びを作る
-function glassDecls(glass, semantic, prefix, radius = {}) {
+function glassDecls(glass, semantic, prefix) {
   const decls = [];
   for (const [path, token] of flatten(glass)) {
     if (token.$type === 'toneStops') {
@@ -102,18 +102,14 @@ function glassDecls(glass, semantic, prefix, radius = {}) {
   const stops = semantic.color.edgeStops.$value.stops;
   const edge = [...stops.map((s, i) => `var(--${prefix}-color-edge-${i}) ${num(s.angle)}deg`), `var(--${prefix}-color-edge-0) 360deg`];
   decls.push([varName(prefix, ['glass', 'edge']), `conic-gradient(from 0deg, ${edge.join(', ')})`]);
-  // 枠のマスク(角の丸みごと)。形の内側の帯を SVG の線で作るので、太さがどの向きでもそろう
-  const width = glass.glass.edge?.width?.$value ?? 1;
-  for (const [name, token] of Object.entries(radius)) {
-    const r = token.$value >= 999 ? '50%' : String(token.$value);
-    decls.push([varName(prefix, ['glass', 'edge', 'mask', name]), edgeMask(r, width)]);
-  }
   // 入力欄の塗り(枠の色の並びを混ぜないときの割合。混ぜるプリセットは sheenDecls で上書きする)
   if (glass.glass.field) {
     decls.push([varName(prefix, ['glass', 'field', 'sheen']), 'none']);
     decls.push([varName(prefix, ['glass', 'field', 'baseRatio']), '1']);
     decls.push([varName(prefix, ['glass', 'field', 'sheenRatio']), '0']);
   }
+  // オンのスイッチに重ねる塗り(toneFill を持つプリセットは toneFillDecls で上書きする)
+  if (glass.glass.switch) decls.push([varName(prefix, ['glass', 'switch', 'onFill']), 'none']);
   // タブのつまみの枠(選んだ色の枠を blend だけ透かして、通常の枠に重ねる)
   const blend = glass.glass.tabs?.thumbEdgeBlend?.$value;
   if (blend !== undefined) {
@@ -121,13 +117,6 @@ function glassDecls(glass, semantic, prefix, radius = {}) {
     decls.push([varName(prefix, ['glass', 'tabs', 'thumbEdge']), `${tone}, var(--${prefix}-glass-edge)`]);
   }
   return decls;
-}
-
-// 形の内側に太さ width の帯を残すマスク(SVG の線を枠の外まで太く引き、外側の半分は画像の外で切れる)
-// r は角の丸み(px の数か '50%')。rx を省くと ry と同じになるので、'50%' なら高さの半分の丸み(ピルと円)
-function edgeMask(r, width) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" ry="${r}" fill="none" stroke="#000" stroke-width="${width * 2}"/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
 // 枠の色の並びを主な操作にも使うプリセットの、入力欄の塗りの変数を作る(Glass は並びを薄く混ぜ、Plain は真ん中の色)
@@ -145,19 +134,22 @@ function sheenDecls(t, prefix) {
 }
 
 // プリセットの toneFill から、主な操作の塗りの変数を作る(Glass はグラデーション、Plain は真ん中の色)
-function toneFillDecls(t, colors, prefix, at = null) {
+function toneFillDecls(t, { toneFill: colors, toneFillAt: at, switchFill }, prefix) {
   const angle = t.styles.glass.glass.tone.fillAngle.$value;
   const darken = t.styles.glass.glass.tone.hoverDarken.$value;
   const middle = colors[Math.floor(colors.length / 2)];
   const decls = [
     [`--${prefix}-plain-tone-primary-fill`, middle],
     [`--${prefix}-plain-tone-primary-fill-hover`, `color-mix(in srgb, black ${Math.round(darken * 100)}%, ${middle})`],
+    [`--${prefix}-plain-switch-on-color`, middle],
   ];
   if (colors.length < 2) return decls;
   const shade = `linear-gradient(rgb(0 0 0 / ${darken}), rgb(0 0 0 / ${darken}))`;
-  const stops = colors.map((c, i) => (at && at.length === colors.length ? `${c} ${Math.round(at[i] * 1000) / 10}%` : c));
-  const gradient = `linear-gradient(${angle}deg, ${stops.join(', ')})`;
-  return [...decls, [`--${prefix}-glass-tone-primary-fill`, gradient], [`--${prefix}-glass-tone-primary-fill-hover`, `${shade}, ${gradient}`], [`--${prefix}-glass-card-primary-fill`, gradient]];
+  // 色の並びを斜めのグラデーションにする
+  const slant = (list) => `linear-gradient(${angle}deg, ${list.map((c, i) => (at && at.length === list.length ? `${c} ${Math.round(at[i] * 1000) / 10}%` : c)).join(', ')})`;
+  const gradient = slant(colors);
+  return [...decls, [`--${prefix}-glass-tone-primary-fill`, gradient], [`--${prefix}-glass-tone-primary-fill-hover`, `${shade}, ${gradient}`], [`--${prefix}-glass-card-primary-fill`, gradient],
+    [`--${prefix}-glass-switch-on-fill`, slant(switchFill ?? colors)], [`--${prefix}-glass-switch-on-tint`, `var(--${prefix}-glass-field-tint)`]];
 }
 
 // CSS ファイルの中身を作る
@@ -172,7 +164,7 @@ export function buildCss(t) {
     block(`色: ${first[0]}(既定)`, `:root, [data-${attr}-palette="${first[0]}"]`, paletteDecls(t.semantic, first[1], prefix)),
     ...rest.map(([name, p]) => block(`色: ${name}`, `[data-${attr}-palette="${name}"]`, paletteDecls(t.semantic, p, prefix))),
     block('Plain', ':root', flatten(t.styles.plain).map(([p, tok]) => [varName(prefix, p), valueToCss(tok, prefix)])),
-    block('Glass', `:root, [data-${attr}-style="glass"], [data-${attr}-palette]`, glassDecls(t.styles.glass, t.semantic, prefix, t.primitives.radius)),
+    block('Glass', `:root, [data-${attr}-style="glass"], [data-${attr}-palette]`, glassDecls(t.styles.glass, t.semantic, prefix)),
     ...Object.entries(t.presets).filter(([, p]) => p.toneUsesEdge).map(([name]) =>
       block(`${name}: 色付きの枠も枠の色の並びにする`, `[data-${attr}-palette="${name}"]`, [
         [`--${prefix}-glass-tone-edge-primary`, `var(--${prefix}-glass-edge)`],
@@ -180,7 +172,7 @@ export function buildCss(t) {
         ...sheenDecls(t, prefix),
       ])),
     ...Object.entries(t.presets).filter(([, p]) => p.toneFill).map(([name, p]) =>
-      block(`${name}: 主な操作の塗りをグラデーションにする(押したときは少し暗く。Plain は真ん中の色)`, `[data-${attr}-palette="${name}"]`, toneFillDecls(t, p.toneFill, prefix, p.toneFillAt))),
+      block(`${name}: 主な操作の塗りをグラデーションにする(押したときは少し暗く。Plain は真ん中の色)`, `[data-${attr}-palette="${name}"]`, toneFillDecls(t, p, prefix))),
   ];
   return parts.join('\n');
 }

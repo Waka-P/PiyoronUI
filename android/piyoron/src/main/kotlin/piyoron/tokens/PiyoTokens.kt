@@ -142,7 +142,7 @@ object PiyoTokens {
         val Width = 48.dp
         val Height = 28.dp
         // つまみの大きさ(円のボタンに対する倍率。38 → 22)
-        val ThumbScale = 0.579f
+        val ThumbScale = 0.57895f
         // つまみのまわりの余白
         val Padding = 3.dp
         // つまみが滑り、土台の色が変わる時間
@@ -271,7 +271,10 @@ object GlassTokens {
 
     object Switch {
         // オンの土台に主な色を混ぜる割合(オフは field.tint)
-        val OnTint = 0.36f
+        val OnTint = 0.7f
+        // つまみの線状の影のずれ(縮める前の値。ボタンの 0.6 倍)
+        val RingOffsetX = 0.6.dp
+        val RingOffsetY = 1.2.dp
     }
 
     object Modal {
@@ -315,7 +318,7 @@ object PlainTokens {
 
     object Switch {
         // オンのスイッチの土台に主な色を混ぜる割合
-        val OnTint = 0.5f
+        val OnTint = 0.8f
     }
 
     object Tone {

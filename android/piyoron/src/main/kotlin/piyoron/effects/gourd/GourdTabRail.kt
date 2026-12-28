@@ -57,6 +57,8 @@ import piyoron.core.LocalPiyoContentColor
 import piyoron.core.LocalPiyoReduceMotion
 import piyoron.core.Piyo
 import piyoron.core.PiyoChangingShape
+import piyoron.core.LocalPiyoBackdrop
+import piyoron.core.OnFrostedSurface
 import piyoron.core.PiyoBackdrop
 import piyoron.core.PiyoIcon
 import piyoron.core.PiyoState
@@ -387,7 +389,7 @@ private fun RailButton(
 }
 
 // ひょうたん型のタブ(縦か横に並ぶ丸ボタンを、くびれのある形で包む)。bouncy で弾み、buttonSize で大きさ、track、indicator、iconColors で見た目を変える
-// backdrop(後ろの中身)を渡すと、外枠がすりガラスになる(Glass、Android 12 以上)
+// backdrop(後ろの中身。PiyoBackdropBox の中では自動)があると、外枠がすりガラスになる(Glass、Android 12 以上)
 @Composable
 fun GourdTabRail(
     tabs: List<GourdTab>,
@@ -396,7 +398,7 @@ fun GourdTabRail(
     modifier: Modifier = Modifier,
     orientation: Orientation = Orientation.Vertical,
     bouncy: Boolean = false,
-    backdrop: PiyoBackdrop? = null,
+    backdrop: PiyoBackdrop? = LocalPiyoBackdrop.current,
     track: @Composable (Shape) -> Modifier = { GourdTabRailDefaults.Track(it, backdrop) },
     indicator: @Composable (Shape) -> Unit = { GourdTabRailDefaults.Indicator(it) },
     iconColors: GourdIconColors? = null,
@@ -673,7 +675,7 @@ fun GourdRailPanel(
         if (showPanel) {
             val content = if (atRest) Modifier else Modifier.genie({ PiyoTokens.Genie.Easing.transform(time.value) }, { currentTarget })
             val hole = remember(layout.rail, layout.panel, tabs.size, side, density) { with(density) { railHole(layout, tabs.size, side) } }
-            Box(Modifier.placeAt(layout.panel).withoutRail(hole).then(content)) { panel() }
+            Box(Modifier.placeAt(layout.panel).withoutRail(hole).then(content)) { OnFrostedSurface(panel) }
         }
         RailContent(
             tabs = tabs,

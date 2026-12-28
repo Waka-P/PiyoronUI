@@ -27,7 +27,7 @@ PiyoTabs(tabs, index, { index = it }, backdrop = backdrop)            // すり�
 
 | 項目 | Android | Web |
 |---|---|---|
-| 使い方 | 後ろの要素に `Modifier.piyoBackdropSource(backdrop)`、タブに `backdrop = backdrop` | Glass なら自動 |
+| 使い方 | `PiyoBackdropBox` の中に置く(または `backdrop` を渡す) | Glass なら自動 |
 | 効かないとき | Android 11 以下、Plain、`backdrop` なしは、今までの面 | Plain は今までの面 |
 
 仕組みと注意はひょうたんと同じ([../effects/README.md](../effects/README.md) の「すりガラス」)。

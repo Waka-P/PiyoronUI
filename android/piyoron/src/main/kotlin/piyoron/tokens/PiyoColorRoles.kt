@@ -46,6 +46,8 @@ data class PiyoColorRoles(
     val toneFill: List<Color>? = null,
     // toneFill の各色の位置(0〜1)。null なら等間隔
     val toneFillAt: List<Float>? = null,
+    // オンのスイッチの塗りの色の並び(文字が載らないので明るい色。位置は toneFillAt)。null なら toneFill
+    val switchFill: List<Color>? = null,
 )
 
 // シード色から全roleを作る。danger / ok / warn は任意で上書きできる
@@ -60,6 +62,7 @@ internal fun generateRoles(
     toneUsesEdge: Boolean = false,
     toneFill: List<Color>? = null,
     toneFillAt: List<Float>? = null,
+    switchFill: List<Color>? = null,
 ): PiyoColorRoles {
     val o = overrides.mapValues { Rgba.of(it.value) }
     val seedRole = o["seed"] ?: Rgba.of(seed).quantize()
@@ -125,5 +128,6 @@ internal fun generateRoles(
         toneEdge = if (toneUsesEdge) stops else null,
         toneFill = toneFill,
         toneFillAt = toneFillAt,
+        switchFill = switchFill,
     )
 }

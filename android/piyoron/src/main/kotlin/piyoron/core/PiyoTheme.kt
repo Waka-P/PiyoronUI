@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import piyoron.tokens.GlassTokens
 import piyoron.tokens.PiyoColorRoles
 import piyoron.tokens.PiyoPreset
 import piyoron.tokens.PiyoTokens
@@ -53,6 +55,7 @@ private data class GrowingCorner(private val roundness: Float, private val growt
 
 internal val LocalPiyoColors = staticCompositionLocalOf { piyoColorRoles(PiyoPreset.Ocean.seed) }
 internal val LocalPiyoShapes = staticCompositionLocalOf { PiyoShapes() }
+internal val LocalPiyoBackdropBlur = staticCompositionLocalOf { GlassTokens.Backdrop.Blur }
 internal val LocalPiyoStyle = staticCompositionLocalOf<PiyoStyle> { PiyoStyle.Plain }
 
 // 現在のテーマの取り出し口
@@ -71,9 +74,13 @@ object Piyo {
 
     val pressMotion: PiyoPressMotion
         @Composable @ReadOnlyComposable get() = LocalPiyoPressMotion.current
+
+    // すりガラスのぼかしの強さ
+    val backdropBlur: Dp
+        @Composable @ReadOnlyComposable get() = LocalPiyoBackdropBlur.current
 }
 
-// シード色からテーマを作る。style の既定は Plain(ガラスは PiyoStyle.Glass)。reduceMotion の既定は端末の「アニメーションを削除」
+// シード色からテーマを作る。style の既定は Plain(ガラスは PiyoStyle.Glass)。reduceMotion の既定は端末の「アニメーションを削除」。backdropBlur はすりガラスのぼかしの強さ(0 でぼかさない)
 @Composable
 fun PiyoTheme(
     seed: Color = PiyoPreset.Ocean.seed,
@@ -81,10 +88,11 @@ fun PiyoTheme(
     shapes: PiyoShapes = PiyoShapes(),
     reduceMotion: Boolean = systemReduceMotion(),
     pressMotion: PiyoPressMotion = PiyoPressMotion.Default,
+    backdropBlur: Dp = GlassTokens.Backdrop.Blur,
     content: @Composable () -> Unit,
 ) {
     val colors = remember(seed) { piyoColorRoles(seed) }
-    PiyoTheme(colors = colors, style = style, shapes = shapes, reduceMotion = reduceMotion, pressMotion = pressMotion, content = content)
+    PiyoTheme(colors = colors, style = style, shapes = shapes, reduceMotion = reduceMotion, pressMotion = pressMotion, backdropBlur = backdropBlur, content = content)
 }
 
 // プリセットからテーマを作る
@@ -95,10 +103,11 @@ fun PiyoTheme(
     shapes: PiyoShapes = PiyoShapes(),
     reduceMotion: Boolean = systemReduceMotion(),
     pressMotion: PiyoPressMotion = PiyoPressMotion.Default,
+    backdropBlur: Dp = GlassTokens.Backdrop.Blur,
     content: @Composable () -> Unit,
 ) {
     val colors = remember(preset) { preset.roles() }
-    PiyoTheme(colors = colors, style = style, shapes = shapes, reduceMotion = reduceMotion, pressMotion = pressMotion, content = content)
+    PiyoTheme(colors = colors, style = style, shapes = shapes, reduceMotion = reduceMotion, pressMotion = pressMotion, backdropBlur = backdropBlur, content = content)
 }
 
 // 作った色の組からテーマを作る
@@ -109,11 +118,13 @@ fun PiyoTheme(
     shapes: PiyoShapes = PiyoShapes(),
     reduceMotion: Boolean = systemReduceMotion(),
     pressMotion: PiyoPressMotion = PiyoPressMotion.Default,
+    backdropBlur: Dp = GlassTokens.Backdrop.Blur,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
         LocalPiyoReduceMotion provides reduceMotion,
         LocalPiyoPressMotion provides pressMotion,
+        LocalPiyoBackdropBlur provides backdropBlur,
         LocalPiyoColors provides colors,
         LocalPiyoShapes provides shapes,
         LocalPiyoStyle provides style,

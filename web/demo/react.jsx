@@ -478,22 +478,34 @@ function RailSection() {
   );
 }
 
-// 動かせる一覧の上に浮かべた、すりガラスのタブとひょうたんのまとまり
+// 動かせる一覧の上に浮かべた、すりガラスの部品のまとまり
 function FrostedSection({ colorKey }) {
   const [value, setValue] = useState('home');
+  const [blur, setBlur] = useState('12');
   return (
-    <Section title="すりガラスのタブとひょうたん">
-      <div className="rail-stage frost-stage">
+    <Section title="すりガラス">
+      <Caption>ぼかしの強さ(--piyo-glass-backdrop-blur)</Caption>
+      <Chips items={['0', '4', '12', '24']} value={blur} onChange={setBlur} />
+      <div className="rail-stage frost-stage" style={{ '--piyo-glass-backdrop-blur': `${blur}px` }}>
         <Backdrop colorKey={colorKey} />
         <div className="frost-list">
           {Array.from({ length: 12 }, (_, i) => <PiyoCard key={i} tone={i % 3 === 1 ? 'primary' : 'default'}>項目 {i + 1}</PiyoCard>)}
+        </div>
+        <div className="frost-parts">
+          <div className="row">
+            <PiyoButton>ボタン</PiyoButton>
+            <PiyoChipGroup defaultValue="選ぶ">{['選ぶ', '選ばない'].map((v) => <PiyoChipItem key={v} value={v}>{v}</PiyoChipItem>)}</PiyoChipGroup>
+            <PiyoSwitch defaultChecked aria-label="すりガラスの上のトグル" />
+          </div>
+          <PiyoTextField placeholder="入力欄" />
+          <PiyoCard>カード</PiyoCard>
         </div>
         <PiyoTabs items={['すべて', '未読', '既読']} />
         <div className="frost-rail">
           <PiyoGourdTabs items={RAIL} value={value} onValueChange={setValue} orientation="horizontal" />
         </div>
       </div>
-      <Caption>一覧を動かすと、後ろがぼけて透ける</Caption>
+      <Caption>一覧を動かすと、どの部品も後ろがぼけて透ける</Caption>
     </Section>
   );
 }

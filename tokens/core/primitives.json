@@ -96,7 +96,7 @@
   "switch": {
     "width": {"$type": "dimension", "$value": 48},
     "height": {"$type": "dimension", "$value": 28},
-    "thumbScale": {"$type": "number", "$description": "つまみの大きさ(円のボタンに対する倍率。38 → 22)", "$value": 0.579},
+    "thumbScale": {"$type": "number", "$description": "つまみの大きさ(円のボタンに対する倍率。38 → 22)", "$value": 0.57895},
     "padding": {"$type": "dimension", "$description": "つまみのまわりの余白", "$value": 3},
     "duration": {"$type": "duration", "$description": "つまみが滑り、土台の色が変わる時間", "$value": 320}
   },

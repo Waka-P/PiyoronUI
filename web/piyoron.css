@@ -647,6 +647,7 @@
 
 /* スイッチとモーダルの動きを止める(属性で指定したとき) */
 :where([data-piyoron-reduce-motion="true"]) :where(.piyo-switch, .piyo-switch-thumb),
+:where([data-piyoron-reduce-motion="true"]) :where(.piyo-switch)::after,
 :where([data-piyoron-reduce-motion="true"]) :where(.piyo-field) {
   transition: none !important;
 }
@@ -660,6 +661,7 @@
 /* スイッチ、入力欄、モーダルの動きを止める(端末の設定) */
 @media (prefers-reduced-motion: reduce) {
   :where(.piyo-switch, .piyo-switch-thumb),
+  :where(.piyo-switch)::after,
   :where(.piyo-field) {
     transition: none !important;
   }
@@ -788,8 +790,9 @@
   box-shadow: inset 0 0 0 var(--piyo-plain-edge-width) var(--piyo-color-primary);
 }
 
-/* オンのスイッチの土台 */
+/* オンのスイッチの土台(主な操作の色の並びを持つプリセットは、塗りボタンと同じ色) */
 :where([data-piyoron-style="plain"]) :where(.piyo-switch:has(> input:checked)) {
+  --piyo-plain-field-color: var(--piyo-plain-switch-on-color, var(--piyo-color-primary));
   --piyo-field-tint: var(--piyo-plain-switch-on-tint);
 }
 
@@ -841,14 +844,14 @@
 
 /* ---------- Glass ---------- */
 
-/* ガラスの面のレシピ(塗り + 枠 + 線状の影)。部品は --piyo-s-* を変えるだけ */
+/* ガラスの面のレシピ(後ろのぼかし + 塗り + 枠 + 線状の影)。部品は --piyo-s-* を変えるだけ */
 :where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card, .piyo-field, .piyo-switch, .piyo-modal) {
   --piyo-s-fill: transparent;
   --piyo-s-shadow: none;
+  --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur));
   --piyo-s-edge: var(--piyo-glass-edge);
   --piyo-s-edge-opacity: 1;
   --piyo-s-edge-inset: 0px;
-  --piyo-s-edge-mask: var(--piyo-glass-edge-mask-pill);
   --piyo-s-ring-color: transparent;
   --piyo-s-ring-width: var(--piyo-glass-ring-width);
   --piyo-s-ring-blur: var(--piyo-glass-ring-blur);
@@ -856,20 +859,26 @@
   --piyo-s-ring-y: var(--piyo-glass-ring-offset-y);
   background: var(--piyo-s-fill);
   box-shadow: var(--piyo-s-shadow);
+  -webkit-backdrop-filter: var(--piyo-s-backdrop);
+  backdrop-filter: var(--piyo-s-backdrop);
 }
 
-/* 枠(スイープの線を、SVG の線のマスクで縁の帯だけにする。太さはどの向きでもそろう)
-   マスクは角の丸みごと(--piyo-glass-edge-mask-pill / -sm / -md / -lg)。丸みを変えたら --piyo-s-edge-mask も合わせる */
+/* 枠(スイープを枠線の範囲だけに切り抜く)
+   太さは本物の border で決める。ブラウザが画面の画素にそろえるので、幅や倍率によらず四方が同じ太さになる(SVG や padding のマスクでは右の線が細くなった) */
 :where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card, .piyo-field, .piyo-switch, .piyo-modal)::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: var(--piyo-s-edge-inset);
   border-radius: inherit;
+  box-sizing: border-box;
+  border: var(--piyo-glass-edge-width) solid transparent;
   background: var(--piyo-s-edge);
+  background-origin: border-box;
   opacity: var(--piyo-s-edge-opacity);
-  -webkit-mask: var(--piyo-s-edge-mask) 0 0 / 100% 100% no-repeat;
-  mask: var(--piyo-s-edge-mask) 0 0 / 100% 100% no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
   pointer-events: none;
 }
 
@@ -985,8 +994,7 @@
 :where([data-piyoron-style="glass"]) :where(.piyo-tabs) {
   --piyo-s-fill: var(--piyo-glass-frost-fill);
   --piyo-s-edge-opacity: var(--piyo-glass-tabs-track-edge-opacity);
-  -webkit-backdrop-filter: blur(var(--piyo-glass-backdrop-blur)) saturate(var(--piyo-glass-backdrop-saturate));
-  backdrop-filter: blur(var(--piyo-glass-backdrop-blur)) saturate(var(--piyo-glass-backdrop-saturate));
+  --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur)) saturate(var(--piyo-glass-backdrop-saturate));
   --piyo-s-edge-inset: calc(var(--piyo-tabs-track-border) * -1);
 }
 
@@ -1002,9 +1010,11 @@
   color: var(--piyo-glass-frost-content-selected);
 }
 
-/* タブのつまみ(通常ボタンと選んだチップの中間。線状の影は枠の上) */
+/* タブのつまみ(通常ボタンと選んだチップの中間。線状の影は枠の上)
+   土台がもうぼかしているので、重ねてぼかさない(重ねると輪郭が甘くなる) */
 :where([data-piyoron-style="glass"]) :where(.piyo-tabs-thumb) {
   --piyo-s-fill: var(--piyo-glass-tabs-thumb-fill);
+  --piyo-s-backdrop: none;
   --piyo-s-shadow: var(--piyo-glass-tabs-thumb-shadow);
   --piyo-s-edge: var(--piyo-glass-tabs-thumb-edge);
   --piyo-s-ring-color: var(--piyo-glass-tabs-ring-color);
@@ -1019,9 +1029,8 @@
 }
 
 /* カード(斜めのグラデーション、薄い枠)。押せないカードは枠と線状の影をさらに薄くする
-   角の丸みは card.js が大きさから求めて --piyo-card-radius と枠のマスクを入れる。ないときは radius.lg */
+   角の丸みは card.js が大きさから求めて --piyo-card-radius に入れる。ないときは radius.lg */
 :where([data-piyoron-style="glass"]) :where(.piyo-card) {
-  --piyo-s-edge-mask: var(--piyo-card-edge-mask, var(--piyo-glass-edge-mask-lg));
   --piyo-s-fill: var(--piyo-glass-card-fill);
   --piyo-s-edge-opacity: var(--piyo-glass-card-static-edge-opacity);
   --piyo-s-ring-color: color-mix(in srgb, var(--piyo-color-ring-shadow) calc(var(--piyo-glass-card-static-ring-opacity) * 100%), transparent);
@@ -1061,12 +1070,6 @@
   --piyo-s-fill: linear-gradient(var(--piyo-field-base), var(--piyo-field-base)), var(--piyo-glass-field-sheen);
   --piyo-s-shadow: var(--piyo-glass-field-shadow);
   --piyo-s-edge: var(--piyo-glass-field-edge);
-  --piyo-s-edge-mask: var(--piyo-glass-edge-mask-md);
-}
-
-/* 左右が丸い入力欄と、スイッチの土台の枠 */
-:where([data-piyoron-style="glass"]) :where(.piyo-field.piyo-pill, .piyo-switch) {
-  --piyo-s-edge-mask: var(--piyo-glass-edge-mask-pill);
 }
 
 /* 書いている入力欄(塗りを薄め、ボタンと同じ枠にする) */
@@ -1075,17 +1078,42 @@
   --piyo-s-edge: var(--piyo-glass-edge);
 }
 
+/* スイッチのつまみ(線状の影のずれはボタンより小さい。下は一様な土台なので、重ねてぼかさない。重ねると輪郭が甘くなる) */
+:where([data-piyoron-style="glass"]) :where(.piyo-switch-thumb) {
+  --piyo-s-backdrop: none;
+  --piyo-s-ring-x: var(--piyo-glass-switch-ring-offset-x);
+  --piyo-s-ring-y: var(--piyo-glass-switch-ring-offset-y);
+}
+
 /* オンのスイッチの土台(主な色を濃くする) */
 :where([data-piyoron-style="glass"]) :where(.piyo-switch:has(> input:checked)) {
   --piyo-field-tint: var(--piyo-glass-switch-on-tint);
 }
 
-/* モーダル(カードと同じ斜めの塗りを透かさずに、外の影を付ける) */
+/* オンのスイッチに重ねる塗り(しゃぼんだけ。塗りボタンと同じグラデーションが、オンで現れる。内側の影は上に描き直す) */
+:where([data-piyoron-style="glass"]) :where(.piyo-switch)::after {
+  inset: 0;
+  border: 0;
+  background: var(--piyo-glass-switch-on-fill);
+  box-shadow: inherit;
+  filter: none;
+  transform: none;
+  opacity: 0;
+  transition: opacity var(--piyo-switch-duration) var(--piyo-easing-standard);
+}
+
+/* オンのとき */
+:where([data-piyoron-style="glass"]) :where(.piyo-switch:has(> input:checked))::after {
+  opacity: 1;
+}
+
+/* モーダル(カードと同じ斜めの塗りを透かさずに、外の影を付ける)
+   透けないのでぼかさない(ぼかすと、中に出すメニューの位置の基準が変わる) */
 :where([data-piyoron-style="glass"]) :where(.piyo-modal) {
+  --piyo-s-backdrop: none;
   --piyo-s-fill: var(--piyo-glass-modal-fill);
   --piyo-s-shadow: var(--piyo-glass-modal-shadow);
   --piyo-s-edge-opacity: var(--piyo-glass-modal-edge-opacity);
-  --piyo-s-edge-mask: var(--piyo-glass-edge-mask-lg);
 }
 
 /* エラーのモーダル(枠を赤くする) */
@@ -1277,6 +1305,7 @@
 /* Glass: ひょうたんとパネルを合わせた面(押せないカードと同じ) */
 :where([data-piyoron-style="glass"]) :where(.piyo-gourd-panel-surface) {
   --piyo-s-fill: var(--piyo-glass-card-fill);
+  --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur));
   --piyo-s-edge: var(--piyo-glass-edge);
   --piyo-s-edge-opacity: var(--piyo-glass-card-static-edge-opacity);
   --piyo-s-ring-color: color-mix(in srgb, var(--piyo-color-ring-shadow) calc(var(--piyo-glass-card-static-ring-opacity) * 100%), transparent);
@@ -1321,6 +1350,7 @@
 /* Glass: ジニーの面(押せないカードと同じ) */
 :where([data-piyoron-style="glass"]) :where(.piyo-genie-surface) {
   --piyo-s-fill: var(--piyo-glass-card-fill);
+  --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur));
   --piyo-s-edge: var(--piyo-glass-edge);
   --piyo-s-edge-opacity: var(--piyo-glass-card-static-edge-opacity);
   --piyo-s-ring-color: color-mix(in srgb, var(--piyo-color-ring-shadow) calc(var(--piyo-glass-card-static-ring-opacity) * 100%), transparent);

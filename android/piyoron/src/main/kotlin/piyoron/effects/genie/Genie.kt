@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import piyoron.core.LocalPiyoReduceMotion
 import piyoron.core.PiyoChangingShape
+import piyoron.core.OnFrostedSurface
 import piyoron.core.SurfaceRole
 import piyoron.core.keyframes
 import piyoron.core.lerp
@@ -363,7 +364,7 @@ fun GenieVisibility(
             .then(if (visible) Modifier else Modifier.semantics { hideFromAccessibility() }),
     ) {
         if (surface != null) GenieSurface(progress, target, cornerRadius, surface)
-        Box(Modifier.genie(progress, target, cornerRadius)) { content() }
+        Box(Modifier.genie(progress, target, cornerRadius)) { if (surface != null) OnFrostedSurface(content) else content() }
     }
 }
 
