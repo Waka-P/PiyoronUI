@@ -1,0 +1,256 @@
+/* カタログの並べ方と見た目(部品そのものの見た目は piyoron.css に任せる)
+   行の高さは整数の px にして、部品の位置に端数を出さない(ガラスの縁がぼけないように) */
+
+body { margin: 0; background: var(--piyo-color-background); }
+
+/* 全体(テーマの要素) */
+.app { min-height: 100vh; background: var(--piyo-color-background); line-height: 24px; transition: background-color .3s; }
+.app a { color: var(--piyo-color-content-selected); }
+
+/* 線のアイコン(大きさは部品が決める) */
+.icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 隠したもの */
+[hidden] { display: none !important; }
+
+/* ---------- 上の帯 ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 0 20px;
+  background: color-mix(in srgb, var(--piyo-color-background) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--piyo-color-content-default) 7%, transparent);
+}
+
+/* 題名 */
+.brand { display: flex; white-space: nowrap; align-items: center; gap: 10px; font-size: 17px; line-height: 24px; font-weight: 700; color: var(--piyo-color-content-default) !important; text-decoration: none; }
+
+/* 題名の前の印(ひょうたんの形) */
+.brand-mark { position: relative; width: 18px; height: 26px; }
+.brand-mark::before,
+.brand-mark::after { content: ''; position: absolute; left: 50%; border-radius: 50%; background: linear-gradient(135deg, var(--piyo-color-primary), var(--piyo-color-primary-strong)); translate: -50% 0; }
+.brand-mark::before { top: 0; width: 12px; height: 12px; }
+.brand-mark::after { bottom: 0; width: 18px; height: 16px; }
+
+/* 右の切り替え */
+.topbar-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+/* スタイルのタブ */
+.style-tabs { width: 148px; }
+
+/* 色の丸(中の色はその場所のテーマの色) */
+.dot { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg, var(--piyo-color-primary), var(--piyo-color-primary-strong)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 10%, transparent); }
+
+/* 目次を開くボタン(狭い画面だけ) */
+.nav-toggle { display: none !important; }
+
+/* 色のメニューの中のカスタムの帯 */
+.menu-hue { display: flex; flex-direction: column; gap: 8px; padding: 6px 12px 12px; }
+
+/* ---------- 全体の並び ---------- */
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+
+/* 左の目次 */
+.sidebar { position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); overflow: auto; box-sizing: border-box; padding: 24px 12px 24px 20px; }
+.nav { display: flex; flex-direction: column; gap: 20px; }
+.nav-group { display: flex; flex-direction: column; gap: 2px; }
+.nav-group-title { margin: 0 0 4px; padding: 0 12px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .04em; color: var(--piyo-color-content-muted); }
+.nav-link { display: block; padding: 6px 12px; border-radius: 12px; font-size: 14px; line-height: 24px; color: var(--piyo-color-content-default) !important; text-decoration: none; transition: background-color .15s; }
+.nav-link:hover { background: color-mix(in srgb, var(--piyo-color-primary) 8%, transparent); }
+.nav-link[aria-current='page'] { background: color-mix(in srgb, var(--piyo-color-primary) 14%, transparent); color: var(--piyo-color-content-selected) !important; font-weight: 700; }
+
+/* ページの中身 */
+.content { display: flex; flex-direction: column; gap: 24px; min-width: 0; max-width: 800px; box-sizing: border-box; padding: 40px 40px 48px; }
+
+/* ---------- ページの文字 ---------- */
+
+.page-head { display: flex; flex-direction: column; gap: 8px; }
+.page-group { margin: 0; font-size: 13px; line-height: 20px; font-weight: 700; color: var(--piyo-color-content-selected); }
+.page-title { margin: 0; font-size: 30px; line-height: 40px; font-weight: 700; }
+.page-lead { margin: 0; font-size: 15px; line-height: 26px; color: var(--piyo-color-content-muted); }
+.heading { margin: 16px 0 0; font-size: 20px; line-height: 28px; font-weight: 700; }
+.text { margin: 0; font-size: 14px; line-height: 24px; color: var(--piyo-color-content-muted); }
+.caption { margin: 0; font-size: 12px; line-height: 18px; color: var(--piyo-color-content-muted); }
+.bold { font-weight: 700; }
+
+/* 文中のコード */
+:is(.text, .props, .plain-table, .page-lead) code { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--piyo-color-content-default) 6%, transparent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 20px; color: var(--piyo-color-content-default); }
+
+/* ---------- はじめに ---------- */
+
+.hero { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.hero-title { margin: 0; font-size: 38px; line-height: 52px; font-weight: 700; letter-spacing: .01em; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
+.hero-actions a { text-decoration: none; }
+
+/* 見本の画面 */
+.hero-sample { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 16px; border-radius: 28px; background:
+  radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--piyo-color-primary) 28%, transparent), transparent 45%),
+  radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--piyo-color-primary-strong) 22%, transparent), transparent 50%),
+  color-mix(in srgb, var(--piyo-color-surface) 50%, transparent); }
+.sample-card { gap: 12px; width: min(400px, 100%); }
+.sample-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sample-row.end { justify-content: flex-end; }
+
+/* 部品のページへの案内 */
+.tour { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.tour-card { align-items: flex-start; gap: 4px; text-align: left; font: inherit; line-height: 24px; }
+
+/* 表 */
+.table-wrap, .props-scroll { overflow-x: auto; }
+.plain-table, .props table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; }
+.plain-table th, .props th { padding: 8px 12px; text-align: left; font-weight: 700; color: var(--piyo-color-content-muted); border-bottom: 1px solid color-mix(in srgb, var(--piyo-color-content-default) 12%, transparent); white-space: nowrap; }
+.plain-table td, .props td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--piyo-color-content-default) 7%, transparent); }
+.props td:first-child { white-space: nowrap; }
+.props { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- 見本の箱 ---------- */
+
+.demo { display: flex; flex-direction: column; gap: 10px; }
+.demo-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
+.demo-note { margin: 0; font-size: 14px; line-height: 22px; color: var(--piyo-color-content-muted); }
+.demo-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+/* 動く見本の場所 */
+.demo-preview { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; border-radius: 20px; background: var(--piyo-color-surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--piyo-color-content-default) 6%, transparent); }
+
+/* 後ろに模様を敷いた広い場所(ひょうたんやパネル用) */
+.demo-preview.stage {
+  display: block;
+  height: 400px;
+  padding: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 22% 30%, color-mix(in srgb, var(--piyo-color-primary) 40%, transparent), transparent 32%),
+    radial-gradient(circle at 78% 72%, color-mix(in srgb, var(--piyo-color-primary-strong) 34%, transparent), transparent 36%),
+    radial-gradient(circle at 70% 18%, color-mix(in srgb, var(--piyo-color-warn) 22%, transparent), transparent 24%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--piyo-color-content-default) 6%, transparent) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--piyo-color-content-default) 6%, transparent) 0 1px, transparent 1px 24px),
+    var(--piyo-color-background);
+}
+
+/* 書き方 */
+.demo-code { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.demo-code > .code { align-self: stretch; }
+.demo-langs { max-width: 100%; }
+
+/* コードの箱 */
+.code { position: relative; }
+.code pre { margin: 0; padding: 14px 56px 14px 18px; overflow-x: auto; border-radius: 16px; background: color-mix(in srgb, var(--piyo-color-content-default) 4%, var(--piyo-color-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--piyo-color-content-default) 6%, transparent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 20px; color: var(--piyo-color-content-default); tab-size: 2; }
+.code-copy { position: absolute !important; top: 0; right: 4px; }
+.tok-comment { color: var(--piyo-color-content-muted); font-style: italic; }
+.tok-string { color: color-mix(in srgb, var(--piyo-color-ok) 75%, var(--piyo-color-content-default)); }
+.tok-tag { color: var(--piyo-color-content-selected); font-weight: 700; }
+.tok-keyword { color: color-mix(in srgb, var(--piyo-color-danger) 70%, var(--piyo-color-content-default)); }
+.tok-attr { color: color-mix(in srgb, var(--piyo-color-warn) 65%, var(--piyo-color-content-default)); }
+
+/* ---------- 並べ方の道具 ---------- */
+
+.row { display: flex; align-items: center; gap: 12px; }
+.row.wrap { flex-wrap: wrap; }
+.row.end { justify-content: flex-end; }
+.full { align-self: stretch; }
+.column { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- テーマと色 ---------- */
+
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.preset-card { width: 100%; gap: 10px; text-align: left; font: inherit; line-height: 24px; }
+.preset-card[aria-pressed='true'] { outline: 2px solid var(--piyo-color-primary); outline-offset: 2px; }
+.preset-name { display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+.preset-name .icon { width: 18px; height: 18px; color: var(--piyo-color-content-selected); }
+.swatches { display: flex; gap: 4px; }
+.swatch { width: 18px; height: 18px; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 8%, transparent); }
+.seed-chip { width: 24px; height: 24px; border-radius: 8px; }
+
+/* 色相の帯 */
+.hue-range { -webkit-appearance: none; appearance: none; align-self: stretch; width: 100%; height: 24px; margin: 0; border-radius: 12px; background: linear-gradient(90deg, hsl(0 72% 50%), hsl(60 72% 50%), hsl(120 72% 45%), hsl(180 72% 45%), hsl(240 72% 55%), hsl(300 72% 50%), hsl(360 72% 50%)); cursor: pointer; }
+.hue-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .3), inset 0 0 0 1px rgb(0 0 0 / .08); }
+.hue-range::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
+
+/* 普通とガラスの見比べ */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-self: stretch; }
+.compare-side { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--piyo-color-background); }
+
+/* ---------- 部品の見本 ---------- */
+
+/* 押したときの動きの見本の四角 */
+.press-tile { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 20px; background: linear-gradient(135deg, var(--piyo-color-primary), var(--piyo-color-primary-strong)); color: #fff; font-size: 12px; line-height: 18px; font-weight: 700; cursor: pointer; }
+
+/* メニューの自由な中身 */
+.menu-free { display: flex; flex-direction: column; padding: 12px; }
+
+/* すりガラスのひょうたん */
+.demo-preview.frost-stage { height: 340px; }
+.frost-list { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 96px; overflow: auto; }
+.frost-list > .piyo-card { flex: none; }
+.frost-rail { position: absolute; right: 0; bottom: 14px; left: 0; display: flex; justify-content: center; pointer-events: none; }
+.frost-rail > .piyo-gourd { pointer-events: auto; }
+
+/* すりガラスの部品を並べた見本 */
+.demo-preview.frost-tall { height: 440px; }
+.frost-parts { position: absolute; top: 14px; right: 28px; left: 28px; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+.frost-parts > *, .frost-parts > .row > * { pointer-events: auto; }
+.frost-parts > .row { pointer-events: none; }
+
+/* 名前つきのトグルの行 */
+.switch-row { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+
+/* ひょうたんとパネル */
+.demo-preview.panel-stage { height: 440px; }
+.panel-demo { position: absolute; inset: 14px; }
+.panel-content { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; height: 100%; padding: 20px; line-height: 20px; }
+.panel-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; }
+
+/* ジニー */
+.genie-card { width: 240px; height: 150px; }
+.genie-body { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; height: 100%; padding: 16px; line-height: 20px; }
+
+/* 下の帯 */
+.footer { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 32px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--piyo-color-content-default) 8%, transparent); font-size: 12px; line-height: 18px; color: var(--piyo-color-content-muted); }
+
+/* ---------- 狭い画面 ---------- */
+
+@media (max-width: 860px) {
+  .layout { display: block; }
+  .nav-toggle { display: inline-flex !important; margin-left: -8px; }
+  .sidebar { position: fixed; z-index: 40; top: 64px; left: 0; width: min(280px, 85vw); height: calc(100vh - 64px); background: var(--piyo-color-background); box-shadow: 4px 0 24px rgb(0 0 0 / .08); translate: -105% 0; transition: translate .25s ease; }
+  .sidebar[data-open='true'] { translate: 0 0; }
+  .content { padding: 24px 16px 40px; }
+  .topbar { padding: 0 12px; }
+  .brand { font-size: 15px; }
+  .hero-title { font-size: 28px; line-height: 40px; }
+  .page-title { font-size: 26px; line-height: 36px; }
+  .compare { grid-template-columns: 1fr; }
+  .demo-preview { padding: 18px; }
+}
+
+/* 指定の一覧は、狭い画面では1行ずつ縦に積む */
+@media (max-width: 640px) {
+  .props thead { display: none; }
+  .props table, .props tbody { display: block; }
+  .props tr { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--piyo-color-content-default) 7%, transparent); }
+  .props td { padding: 0; border: 0; }
+  .props td:first-child { white-space: normal; font-weight: 700; }
+  .props td:nth-child(3)::before { content: '既定: '; color: var(--piyo-color-content-muted); }
+  .props td code { word-break: break-word; }
+}
+
+@media (max-width: 480px) {
+  .style-tabs { width: 116px; }
+  .palette-label { display: none; }
+  .brand { gap: 6px; }
+}
+
+/* タブの中身は見本の幅いっぱいに置く */
+.demo-preview > [role='tabpanel'] { align-self: stretch; display: flex; flex-direction: column; }
