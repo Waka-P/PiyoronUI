@@ -16,7 +16,10 @@
 | メニュー | `surface` と、`ringShadow` の細い枠(`plain.edge.width`、1) | `contentDefault` |
 | メニューの項目 | 乗せたときだけ `fillSelectedBottom` | `contentDefault`、乗せると `primaryStrong`、削除は `danger` |
 | 区切り線 | `background` | |
+| トグルボタン | 土台は入力欄と同じ、オンは主な色を 50% 混ぜる(`plain.switch.onTint`)。つまみは `surface` の上に、ボタン(既定)と同じ `fillSelectedBottom` | |
+| 入力欄 | 主な色を `surface` に 20% 混ぜる(`plain.field.tint`、書いている間は 10%)と細い枠 | `contentDefault` |
+| モーダル | `surface` と細い枠(エラーは `danger` の枠) | `contentDefault` |
 
-- 枠はメニューと押せるカードだけ。メニューは浮く面なので背景と分けるため、押せるカードは押せないカードと見分けるため
+- 枠はメニュー、モーダル、押せるカード、入力欄、トグルボタンの土台だけ。メニューとモーダルは浮く面なので背景と分けるため、押せるカードは押せないカードと見分けるため
 - 文字・アイコンの色の決め方は Glass と同じ(Android は `baseContentColor` を共有)
 - 押したときの動き、無効の薄さ、フォーカスの輪郭はスタイルによらず共通(core)

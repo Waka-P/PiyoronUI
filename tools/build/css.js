@@ -108,6 +108,12 @@ function glassDecls(glass, semantic, prefix, radius = {}) {
     const r = token.$value >= 999 ? '50%' : String(token.$value);
     decls.push([varName(prefix, ['glass', 'edge', 'mask', name]), edgeMask(r, width)]);
   }
+  // 入力欄の塗り(枠の色の並びを混ぜないときの割合。混ぜるプリセットは sheenDecls で上書きする)
+  if (glass.glass.field) {
+    decls.push([varName(prefix, ['glass', 'field', 'sheen']), 'none']);
+    decls.push([varName(prefix, ['glass', 'field', 'baseRatio']), '1']);
+    decls.push([varName(prefix, ['glass', 'field', 'sheenRatio']), '0']);
+  }
   // タブのつまみの枠(選んだ色の枠を blend だけ透かして、通常の枠に重ねる)
   const blend = glass.glass.tabs?.thumbEdgeBlend?.$value;
   if (blend !== undefined) {
@@ -124,6 +130,20 @@ function edgeMask(r, width) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+// 枠の色の並びを主な操作にも使うプリセットの、入力欄の塗りの変数を作る(Glass は並びを薄く混ぜ、Plain は真ん中の色)
+function sheenDecls(t, prefix) {
+  const angle = t.styles.glass.glass.tone.fillAngle.$value;
+  const n = t.semantic.color.edgeStops.$value.stops.length;
+  // 枠の色(最後は始まりの色に戻る)
+  const edge = (i) => `var(--${prefix}-color-edge-${i % n})`;
+  return [
+    [`--${prefix}-glass-field-sheen`, `linear-gradient(${angle}deg, ${Array.from({ length: n + 1 }, (_, i) => edge(i)).join(', ')})`],
+    [`--${prefix}-glass-field-base-ratio`, '0.5'],
+    [`--${prefix}-glass-field-sheen-ratio`, '1.2'],
+    [`--${prefix}-plain-field-color`, edge(Math.floor((n + 1) / 2))],
+  ];
+}
+
 // プリセットの toneFill から、主な操作の塗りの変数を作る(Glass はグラデーション、Plain は真ん中の色)
 function toneFillDecls(t, colors, prefix, at = null) {
   const angle = t.styles.glass.glass.tone.fillAngle.$value;
@@ -137,7 +157,7 @@ function toneFillDecls(t, colors, prefix, at = null) {
   const shade = `linear-gradient(rgb(0 0 0 / ${darken}), rgb(0 0 0 / ${darken}))`;
   const stops = colors.map((c, i) => (at && at.length === colors.length ? `${c} ${Math.round(at[i] * 1000) / 10}%` : c));
   const gradient = `linear-gradient(${angle}deg, ${stops.join(', ')})`;
-  return [...decls, [`--${prefix}-glass-tone-primary-fill`, gradient], [`--${prefix}-glass-tone-primary-fill-hover`, `${shade}, ${gradient}`]];
+  return [...decls, [`--${prefix}-glass-tone-primary-fill`, gradient], [`--${prefix}-glass-tone-primary-fill-hover`, `${shade}, ${gradient}`], [`--${prefix}-glass-card-primary-fill`, gradient]];
 }
 
 // CSS ファイルの中身を作る
@@ -157,6 +177,7 @@ export function buildCss(t) {
       block(`${name}: 色付きの枠も枠の色の並びにする`, `[data-${attr}-palette="${name}"]`, [
         [`--${prefix}-glass-tone-edge-primary`, `var(--${prefix}-glass-edge)`],
         [`--${prefix}-glass-tabs-thumb-edge`, `var(--${prefix}-glass-edge)`],
+        ...sheenDecls(t, prefix),
       ])),
     ...Object.entries(t.presets).filter(([, p]) => p.toneFill).map(([name, p]) =>
       block(`${name}: 主な操作の塗りをグラデーションにする(押したときは少し暗く。Plain は真ん中の色)`, `[data-${attr}-palette="${name}"]`, toneFillDecls(t, p.toneFill, prefix, p.toneFillAt))),

@@ -68,6 +68,7 @@ PiyoTheme(shapes = PiyoShapes(cardRoundness = 0.2f)) { ... }   // カードの�
 |---|---|
 | 塗りカード | `PiyoCard(tone = PiyoTone.Primary)`。主な色で塗り、ふつうのカードと同じ線状の影と枠を付ける。プリセットが `toneFill` を持つときはその並びのグラデーション。文字は `contentOnPrimary` |
 | 長押し | 押せるカードに `onLongClick` を渡すと、長押しも受ける。押したときの動きはふつうのカードと同じで、押した範囲に色を重ねない |
+| Web | 塗りは `.piyo-card.piyo-primary`(赤は `.piyo-danger`)、React は `<PiyoCard tone="primary">`。長押しは `piyoLongPress(el, fn)`、React は `onLongClick`。キーボードではメニューキーか Shift+F10 |
 
 ## 大きさの変化
 
@@ -77,4 +78,4 @@ PiyoTheme(shapes = PiyoShapes(cardRoundness = 0.2f)) { ... }   // カードの�
 | 外し方 | `PiyoCard(animateSize = false)` |
 | ほかの要素 | `Modifier.piyoAnimateSize()` を付けると、どの要素でも同じ動きになる。面(`piyoSurface`)を描く要素では、面のあとに付けると、面も変わる大きさに沿って描かれる |
 | 動きを減らす | `PiyoTheme(reduceMotion = true)` のときは、すぐ変える |
-| Web | まだない(CSS だけでは中身による高さの変化をなめらかにできず、JS で測る仕組みが要る) |
+| Web | JS は `piyoAnimateSize(el)`、React の `PiyoCard` には既定で付いている(`animateSize={false}` で外す)。高さだけを動かす |

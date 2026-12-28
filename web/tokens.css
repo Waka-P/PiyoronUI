@@ -70,6 +70,27 @@
   --piyo-menu-item-duration: 120ms;
   --piyo-menu-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
   --piyo-menu-fade-easing: cubic-bezier(0, 0, 0.58, 1);
+  --piyo-switch-width: 48px;
+  --piyo-switch-height: 28px;
+  --piyo-switch-thumb-scale: 0.579;
+  --piyo-switch-padding: 3px;
+  --piyo-switch-duration: 320ms;
+  --piyo-modal-max-width: 400px;
+  --piyo-modal-margin: 20px;
+  --piyo-modal-padding: 24px;
+  --piyo-modal-gap: 8px;
+  --piyo-modal-content-gap: 12px;
+  --piyo-modal-actions-space: 20px;
+  --piyo-modal-title-size: 17px;
+  --piyo-modal-line-height: 1.7;
+  --piyo-modal-icon-box: 44px;
+  --piyo-modal-icon-size: 24px;
+  --piyo-modal-icon-tint: 0.12;
+  --piyo-modal-scrim-opacity: 0.35;
+  --piyo-modal-scrim-blur: 2px;
+  --piyo-modal-duration: 150ms;
+  --piyo-modal-enter-shift: 8px;
+  --piyo-modal-enter-scale: 0.98;
   --piyo-tabs-track-padding: 3px;
   --piyo-tabs-track-border: 1px;
   --piyo-tabs-item-padding-x: 4px;
@@ -363,6 +384,9 @@
 /* Plain */
 :root {
   --piyo-plain-edge-width: 1px;
+  --piyo-plain-field-tint: 0.2;
+  --piyo-plain-field-tint-focus: 0.1;
+  --piyo-plain-switch-on-tint: 0.5;
   --piyo-plain-tone-hover-darken: 0.1;
 }
 
@@ -381,6 +405,8 @@
   --piyo-glass-backdrop-saturate: 1.4;
   --piyo-glass-frost-fill: linear-gradient(180deg, color-mix(in srgb, var(--piyo-color-surface) 70%, transparent) 0%, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 5%, var(--piyo-color-surface)) 65%, transparent) 100%);
   --piyo-glass-frost-edge-opacity: 0.6;
+  --piyo-glass-frost-content-muted: color-mix(in srgb, var(--piyo-color-content-default) 50%, var(--piyo-color-content-muted));
+  --piyo-glass-frost-content-selected: color-mix(in srgb, var(--piyo-color-content-default) 25%, var(--piyo-color-content-selected));
   --piyo-glass-tone-primary-fill: color-mix(in srgb, var(--piyo-color-primary) 85%, transparent);
   --piyo-glass-tone-primary-fill-hover: color-mix(in srgb, var(--piyo-color-primary-strong) 85%, transparent);
   --piyo-glass-tone-danger-fill: color-mix(in srgb, var(--piyo-color-danger) 92%, transparent);
@@ -415,6 +441,10 @@
   --piyo-glass-field-edge: color-mix(in srgb, var(--piyo-color-primary-strong) 18%, transparent);
   --piyo-glass-field-edge-focus-width: 1px;
   --piyo-glass-field-shadow: inset 0px 1.5px 3px 0px color-mix(in srgb, var(--piyo-color-primary-strong) 20%, transparent), inset 0px -1px 0.5px 0px color-mix(in srgb, var(--piyo-color-surface) 80%, transparent);
+  --piyo-glass-switch-on-tint: 0.36;
+  --piyo-glass-modal-fill: linear-gradient(160deg, var(--piyo-color-surface) 0%, color-mix(in srgb, var(--piyo-color-primary) 5%, var(--piyo-color-surface)) 100%);
+  --piyo-glass-modal-edge-opacity: 0.6;
+  --piyo-glass-modal-shadow: 0px 1px 2px 0px color-mix(in srgb, var(--piyo-color-content-default) 10%, transparent), 0px 6px 18px -4px color-mix(in srgb, var(--piyo-color-primary-strong) 24%, transparent);
   --piyo-glass-tabs-track-fill: linear-gradient(180deg, color-mix(in srgb, var(--piyo-color-primary) 1%, var(--piyo-color-surface)) 0%, color-mix(in srgb, var(--piyo-color-primary) 3%, var(--piyo-color-surface)) 100%);
   --piyo-glass-tabs-thumb-fill: linear-gradient(180deg, color-mix(in srgb, var(--piyo-color-fill-top) 50%, var(--piyo-color-fill-selected-top)) 0%, color-mix(in srgb, var(--piyo-color-fill-bottom) 50%, var(--piyo-color-fill-selected-bottom)) 100%);
   --piyo-glass-tabs-thumb-edge-blend: 0.5;
@@ -425,6 +455,7 @@
   --piyo-glass-tabs-ring-offset-x: 1px;
   --piyo-glass-tabs-ring-offset-y: 1.5px;
   --piyo-glass-card-fill: linear-gradient(160deg, color-mix(in srgb, var(--piyo-color-surface) 96%, transparent) 0%, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 5%, var(--piyo-color-surface)) 90%, transparent) 100%);
+  --piyo-glass-card-primary-fill: linear-gradient(120deg, var(--piyo-color-primary) 0%, var(--piyo-color-primary-strong) 100%);
   --piyo-glass-card-edge-opacity: 0.5;
   --piyo-glass-card-static-edge-opacity: 0.3;
   --piyo-glass-card-static-ring-opacity: 0.25;
@@ -439,6 +470,9 @@
   --piyo-glass-edge-mask-md: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20ry%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E");
   --piyo-glass-edge-mask-lg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20ry%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E");
   --piyo-glass-edge-mask-pill: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20ry%3D%2250%25%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E");
+  --piyo-glass-field-sheen: none;
+  --piyo-glass-field-base-ratio: 1;
+  --piyo-glass-field-sheen-ratio: 0;
   --piyo-glass-tabs-thumb-edge: conic-gradient(from 0deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 55%, var(--piyo-color-surface)) 50%, transparent) 0deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 85%, var(--piyo-color-surface)) 50%, transparent) 90deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 100%, var(--piyo-color-surface)) 50%, transparent) 160deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 60%, var(--piyo-color-surface)) 50%, transparent) 240deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 30%, var(--piyo-color-surface)) 50%, transparent) 312deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 55%, var(--piyo-color-surface)) 50%, transparent) 360deg), var(--piyo-glass-edge);
 }
 
@@ -446,6 +480,10 @@
 [data-piyoron-palette="bubble"] {
   --piyo-glass-tone-edge-primary: var(--piyo-glass-edge);
   --piyo-glass-tabs-thumb-edge: var(--piyo-glass-edge);
+  --piyo-glass-field-sheen: linear-gradient(120deg, var(--piyo-color-edge-0), var(--piyo-color-edge-1), var(--piyo-color-edge-2), var(--piyo-color-edge-3), var(--piyo-color-edge-4), var(--piyo-color-edge-5), var(--piyo-color-edge-6), var(--piyo-color-edge-7), var(--piyo-color-edge-8), var(--piyo-color-edge-9), var(--piyo-color-edge-10), var(--piyo-color-edge-11), var(--piyo-color-edge-12), var(--piyo-color-edge-0));
+  --piyo-glass-field-base-ratio: 0.5;
+  --piyo-glass-field-sheen-ratio: 1.2;
+  --piyo-plain-field-color: var(--piyo-color-edge-7);
 }
 
 /* bubble: 主な操作の塗りをグラデーションにする(押したときは少し暗く。Plain は真ん中の色) */
@@ -454,4 +492,5 @@
   --piyo-plain-tone-primary-fill-hover: color-mix(in srgb, black 10%, #5FB9D6);
   --piyo-glass-tone-primary-fill: linear-gradient(120deg, #C797CF 0%, #BF99D6 22%, #5FB9D6 67%, #73BBAE 100%);
   --piyo-glass-tone-primary-fill-hover: linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.1)), linear-gradient(120deg, #C797CF 0%, #BF99D6 22%, #5FB9D6 67%, #73BBAE 100%);
+  --piyo-glass-card-primary-fill: linear-gradient(120deg, #C797CF 0%, #BF99D6 22%, #5FB9D6 67%, #73BBAE 100%);
 }

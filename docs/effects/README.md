@@ -57,13 +57,15 @@
 
 ## すりガラス
 
+ひょうたん単体とタブ(`PiyoTabs`)が、同じ仕組みと見た目を使う。
+
 | 項目 | Android | Web |
 |---|---|---|
 | 使い方 | 後ろの要素に `Modifier.piyoBackdropSource(backdrop)`、ひょうたんに `backdrop = backdrop` | Glass なら自動 |
 | 仕組み | 後ろの要素を層に記録し、ひょうたんの下だけを切り出してぼかす(`PiyoBackdrop.kt`。メニューと共有) | `backdrop-filter` |
 | 効かないとき | Android 11 以下、Plain、`backdrop` なしは、今までの不透明な面 | Plain は今までの面 |
 
-- ひょうたんは `piyoBackdropSource` の外に重ねる(中に置くと自分自身を写してしまう)
+- ひょうたんとタブは `piyoBackdropSource` の外に重ねる(中に置くと自分自身を写してしまう)
 - 背景の色も `piyoBackdropSource` の中で塗る(塗らない所はぼかしが透明になる)
 - `GourdRailPanel` は対象外(面はパネルとひとつながりで、カードと同じ塗り)
 

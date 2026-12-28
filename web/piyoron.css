@@ -192,6 +192,123 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 塗りのカードの文字 */
+:where(.piyo-card:is(.piyo-primary, .piyo-danger)) {
+  color: var(--piyo-color-content-on-primary);
+}
+
+/* スイッチ(中に input type="checkbox" と、つまみの .piyo-switch-thumb.piyo-btn.piyo-icon-btn を置く。土台は入力欄と同じ面) */
+:where(.piyo-switch) {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: inline-block;
+  box-sizing: border-box;
+  width: var(--piyo-switch-width);
+  height: var(--piyo-switch-height);
+  margin: max(0px, (var(--piyo-touch-min-size) - var(--piyo-switch-height)) / 2) 0;
+  border-radius: var(--piyo-radius-pill);
+  vertical-align: middle;
+  transition: --piyo-field-tint var(--piyo-switch-duration) var(--piyo-easing-standard);
+}
+
+/* スイッチの操作を受ける所(見えない。土台の全体に重ねる) */
+:where(.piyo-switch > input) {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 無効のスイッチ */
+:where(.piyo-switch:has(> input:disabled)) {
+  opacity: var(--piyo-control-disabled-opacity);
+}
+
+/* 入力欄の濃さ(フォーカスで動かすため) */
+@property --piyo-field-tint {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* 入力欄(中に .piyo-field-input と、左右の印の .piyo-field-side を置く) */
+:where(.piyo-field) {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: var(--piyo-touch-min-size);
+  padding: 10px 14px;
+  border-radius: var(--piyo-radius-md);
+  color: var(--piyo-color-content-default);
+  cursor: text;
+  transition: --piyo-field-tint var(--piyo-duration-toggle), background-color var(--piyo-duration-toggle);
+}
+
+/* 左右が丸い入力欄 */
+:where(.piyo-field.piyo-pill) {
+  border-radius: var(--piyo-radius-pill);
+}
+
+/* 複数行の入力欄(印を上にそろえる) */
+:where(.piyo-field:has(textarea)) {
+  align-items: flex-start;
+}
+
+/* 文字を入れる所 */
+:where(.piyo-field-input) {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  caret-color: var(--piyo-color-primary);
+  font: inherit;
+  resize: none;
+}
+
+/* 空のときの案内(入力した文字と見間違えないよう薄く) */
+:where(.piyo-field-input)::placeholder {
+  color: color-mix(in srgb, var(--piyo-color-content-muted) 55%, transparent);
+  opacity: 1;
+}
+
+/* 左右の印 */
+:where(.piyo-field-side) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--piyo-color-content-muted);
+}
+
+/* 左右の印のアイコン */
+:where(.piyo-field-side) :where(svg, .piyo-icon) {
+  width: var(--piyo-control-icon-size);
+  height: var(--piyo-control-icon-size);
+}
+
+/* 無効の入力欄 */
+:where(.piyo-field:has(.piyo-field-input:disabled)) {
+  opacity: var(--piyo-control-disabled-opacity);
+  cursor: default;
+}
+
 /* 押したときの動き(マウスでは乗せると大きく、押すと縮む)。文字も含めて部品全体を拡大・縮小する
    大きさの変化は px の量(--piyo-grow)で、拡大率は「1 + 量 ÷ 幅」と「1 + 量 ÷ 高さ」。部品の大きさによらず縁が同じだけ動く
    幅と高さ(--piyo-w、--piyo-h)は press.js が測って入れる(CSS では部品が自分の大きさを知れないため)。ないときは動かない
@@ -272,7 +389,7 @@
 }
 
 /* キーボードで選んだとき */
-:where(.piyo-btn, .piyo-chip, .piyo-tab, .piyo-pressable, .piyo-menu-item):focus-visible {
+:where(.piyo-btn, .piyo-chip, .piyo-switch > input, .piyo-tab, .piyo-pressable, .piyo-menu-item):focus-visible {
   outline: var(--piyo-control-focus-width) solid var(--piyo-color-primary);
   outline-offset: var(--piyo-control-focus-offset);
 }
@@ -370,7 +487,189 @@
   color: var(--piyo-color-danger);
 }
 
+/* スイッチのつまみ(通常の円のボタンを、枠や影の比率ごと縮めたもの。乗せたり押したりしても変わらない) */
+:where(.piyo-switch) :where(.piyo-switch-thumb) {
+  position: absolute;
+  top: var(--piyo-switch-padding);
+  left: var(--piyo-switch-padding);
+  margin: 0;
+  pointer-events: none;
+  will-change: auto;
+  transform: scale(var(--piyo-switch-thumb-scale));
+  transform-origin: 0 0;
+}
+
+/* つまみの滑り(ボタン共通の動きの指定に負けないよう、:where を外す) */
+.piyo-switch-thumb {
+  transition: transform var(--piyo-switch-duration) var(--piyo-easing-standard);
+}
+
+/* オンのときのつまみの位置 */
+:where(.piyo-switch > input:checked) + :where(.piyo-switch-thumb) {
+  transform: translateX(calc(var(--piyo-switch-width) - var(--piyo-switch-padding) * 2 - var(--piyo-control-height) * var(--piyo-switch-thumb-scale))) scale(var(--piyo-switch-thumb-scale));
+}
+
+/* ---------- モーダル ---------- */
+
+/* モーダル(dialog 要素。開閉は modal.js か showModal()) */
+:where(.piyo-modal) {
+  box-sizing: border-box;
+  width: min(var(--piyo-modal-max-width), calc(100vw - var(--piyo-modal-margin) * 2));
+  max-width: none;
+  max-height: calc(100dvh - var(--piyo-modal-margin) * 2);
+  margin: auto;
+  padding: var(--piyo-modal-padding);
+  border: 0;
+  border-radius: var(--piyo-radius-lg);
+  outline: none;
+  overflow: visible;
+  isolation: isolate;
+  color: var(--piyo-color-content-default);
+  font-family: var(--piyo-font-family);
+  font-size: var(--piyo-text-size);
+  font-weight: var(--piyo-text-weight);
+  line-height: normal;
+}
+
+/* 開いているモーダル */
+:where(.piyo-modal[open]) {
+  display: flex;
+  flex-direction: column;
+  animation: piyo-modal-in var(--piyo-modal-duration) ease-out;
+}
+
+/* 閉じる途中 */
+:where(.piyo-modal[data-piyo-closing]) {
+  animation: piyo-modal-in var(--piyo-modal-duration) ease-in reverse forwards;
+}
+
+/* 後ろの画面(暗くして、少しぼかす) */
+:where(.piyo-modal)::backdrop {
+  background: color-mix(in srgb, var(--piyo-color-content-default, #1d2433) calc(var(--piyo-modal-scrim-opacity, .35) * 100%), transparent);
+  -webkit-backdrop-filter: blur(var(--piyo-modal-scrim-blur, 2px));
+  backdrop-filter: blur(var(--piyo-modal-scrim-blur, 2px));
+  animation: piyo-modal-fade var(--piyo-modal-duration, 150ms) ease-out;
+}
+
+/* 閉じる途中の後ろの画面 */
+:where(.piyo-modal[data-piyo-closing])::backdrop {
+  animation: piyo-modal-fade var(--piyo-modal-duration, 150ms) ease-in reverse forwards;
+}
+
+/* 少し下から、わずかに大きくなりながら現れる */
+@keyframes piyo-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--piyo-modal-enter-shift)) scale(var(--piyo-modal-enter-scale));
+  }
+}
+
+/* 薄く現れる */
+@keyframes piyo-modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 題名 */
+:where(.piyo-modal-title) {
+  margin: 0;
+  font-size: var(--piyo-modal-title-size);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* 文と中身(長いときは、ここだけスクロールする。縁の輪郭が切れないよう、まわりに少し余白を取る) */
+:where(.piyo-modal-body) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--piyo-modal-content-gap);
+  min-height: 0;
+  margin: calc(var(--piyo-modal-gap) - 6px) -6px -6px;
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* 縮めない(スクロールさせる) */
+:where(.piyo-modal-body > *) {
+  flex: none;
+}
+
+/* 文 */
+:where(.piyo-modal-message) {
+  margin: 0;
+  color: var(--piyo-color-content-muted);
+  line-height: var(--piyo-modal-line-height);
+  white-space: pre-line;
+}
+
+/* 下のボタンの並び(押せる範囲の余白の分だけ、上下の空きを詰める) */
+:where(.piyo-modal-actions) {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: var(--piyo-modal-gap);
+  margin-top: var(--piyo-modal-actions-space);
+}
+
+/* エラーの印(淡い赤の丸) */
+:where(.piyo-modal-icon) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  width: var(--piyo-modal-icon-box);
+  height: var(--piyo-modal-icon-box);
+  margin-bottom: var(--piyo-modal-content-gap);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--piyo-color-danger) calc(var(--piyo-modal-icon-tint) * 100%), transparent);
+  color: var(--piyo-color-danger);
+}
+
+/* エラーの印の線 */
+:where(.piyo-modal-icon) :where(svg) {
+  width: var(--piyo-modal-icon-size);
+  height: var(--piyo-modal-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* エラーのモーダルの題名(印の下にそろえる) */
+:where(.piyo-modal.piyo-danger) :where(.piyo-modal-title) {
+  text-align: center;
+}
+
 /* ---------- 動きを減らす設定 ---------- */
+
+/* スイッチとモーダルの動きを止める(属性で指定したとき) */
+:where([data-piyoron-reduce-motion="true"]) :where(.piyo-switch, .piyo-switch-thumb),
+:where([data-piyoron-reduce-motion="true"]) :where(.piyo-field) {
+  transition: none !important;
+}
+
+/* モーダルの開閉(属性で指定したとき) */
+:where([data-piyoron-reduce-motion="true"]) :where(.piyo-modal),
+:where([data-piyoron-reduce-motion="true"]) :where(.piyo-modal)::backdrop {
+  animation: none !important;
+}
+
+/* スイッチ、入力欄、モーダルの動きを止める(端末の設定) */
+@media (prefers-reduced-motion: reduce) {
+  :where(.piyo-switch, .piyo-switch-thumb),
+  :where(.piyo-field) {
+    transition: none !important;
+  }
+
+  /* モーダルの開閉 */
+  :where(.piyo-modal),
+  :where(.piyo-modal)::backdrop {
+    animation: none !important;
+  }
+}
 
 /* 動きを減らす設定(属性で指定したとき) */
 :where([data-piyoron-reduce-motion="true"]) :where(.piyo-btn, .piyo-chip, .piyo-pressable, .piyo-tabs-thumb, .piyo-tab, .piyo-menu-item) {
@@ -397,7 +696,7 @@
 /* ---------- Plain(既定。役割の色で塗るだけ) ---------- */
 
 /* 平らな面の変数(枠と線状の影はなし)。JS が描く面もこの変数を使う */
-:where([data-piyoron-style="plain"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card, .piyo-menu, .piyo-gourd, .piyo-gourd-indicator, .piyo-gourd-panel-surface, .piyo-genie-surface) {
+:where([data-piyoron-style="plain"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card, .piyo-field, .piyo-switch, .piyo-modal, .piyo-menu, .piyo-gourd, .piyo-gourd-indicator, .piyo-gourd-panel-surface, .piyo-genie-surface) {
   --piyo-s-fill: transparent;
   --piyo-s-shadow: none;
   --piyo-s-edge: transparent;
@@ -410,7 +709,7 @@
 }
 
 /* CSS で描く面 */
-:where([data-piyoron-style="plain"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card) {
+:where([data-piyoron-style="plain"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card, .piyo-field, .piyo-switch, .piyo-modal) {
   background: var(--piyo-s-fill);
 }
 
@@ -466,6 +765,50 @@
   box-shadow: inset 0 0 0 var(--piyo-plain-edge-width) var(--piyo-color-ring-shadow);
 }
 
+/* 塗りカード(主な色) */
+:where([data-piyoron-style="plain"]) :where(.piyo-card.piyo-primary) {
+  --piyo-s-fill: var(--piyo-plain-tone-primary-fill, var(--piyo-color-primary));
+}
+
+/* 塗りカード(赤) */
+:where([data-piyoron-style="plain"]) :where(.piyo-card.piyo-danger) {
+  --piyo-s-fill: var(--piyo-color-danger);
+}
+
+/* 入力欄とスイッチの土台(主な色を混ぜた塗りと、細い枠) */
+:where([data-piyoron-style="plain"]) :where(.piyo-field, .piyo-switch) {
+  --piyo-field-tint: var(--piyo-plain-field-tint);
+  --piyo-s-fill: color-mix(in srgb, var(--piyo-plain-field-color, var(--piyo-color-primary)) calc(var(--piyo-field-tint) * 100%), var(--piyo-color-surface));
+  box-shadow: inset 0 0 0 var(--piyo-plain-edge-width) var(--piyo-color-ring-shadow);
+}
+
+/* 書いている入力欄 */
+:where([data-piyoron-style="plain"]) :where(.piyo-field:focus-within) {
+  --piyo-field-tint: var(--piyo-plain-field-tint-focus);
+  box-shadow: inset 0 0 0 var(--piyo-plain-edge-width) var(--piyo-color-primary);
+}
+
+/* オンのスイッチの土台 */
+:where([data-piyoron-style="plain"]) :where(.piyo-switch:has(> input:checked)) {
+  --piyo-field-tint: var(--piyo-plain-switch-on-tint);
+}
+
+/* スイッチのつまみ(ボタンの塗りは淡く透けるので、白い面の上のボタンと同じ色になるよう面の色を敷く) */
+:where([data-piyoron-style="plain"]) :where(.piyo-switch-thumb) {
+  background: linear-gradient(var(--piyo-s-fill), var(--piyo-s-fill)), var(--piyo-color-surface);
+}
+
+/* モーダル(浮くので、細い枠を付ける) */
+:where([data-piyoron-style="plain"]) :where(.piyo-modal) {
+  --piyo-s-fill: var(--piyo-color-surface);
+  box-shadow: inset 0 0 0 var(--piyo-plain-edge-width) var(--piyo-color-ring-shadow);
+}
+
+/* エラーのモーダル */
+:where([data-piyoron-style="plain"]) :where(.piyo-modal.piyo-danger) {
+  box-shadow: inset 0 0 0 var(--piyo-plain-edge-width) var(--piyo-color-danger);
+}
+
 /* タブのつまみ、ひょうたんの印 */
 :where([data-piyoron-style="plain"]) :where(.piyo-tabs-thumb, .piyo-gourd-indicator) {
   --piyo-s-fill: var(--piyo-color-surface);
@@ -499,7 +842,7 @@
 /* ---------- Glass ---------- */
 
 /* ガラスの面のレシピ(塗り + 枠 + 線状の影)。部品は --piyo-s-* を変えるだけ */
-:where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card) {
+:where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card, .piyo-field, .piyo-switch, .piyo-modal) {
   --piyo-s-fill: transparent;
   --piyo-s-shadow: none;
   --piyo-s-edge: var(--piyo-glass-edge);
@@ -517,7 +860,7 @@
 
 /* 枠(スイープの線を、SVG の線のマスクで縁の帯だけにする。太さはどの向きでもそろう)
    マスクは角の丸みごと(--piyo-glass-edge-mask-pill / -sm / -md / -lg)。丸みを変えたら --piyo-s-edge-mask も合わせる */
-:where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card)::before {
+:where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card, .piyo-field, .piyo-switch, .piyo-modal)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -531,7 +874,7 @@
 }
 
 /* 線状の影(枠と同じ形の線を、ずらしてぼかす) */
-:where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card)::after {
+:where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card, .piyo-field, .piyo-switch, .piyo-modal)::after {
   content: "";
   position: absolute;
   z-index: -2;
@@ -638,11 +981,25 @@
   --piyo-s-ring-y: var(--piyo-glass-chip-ring-offset-y);
 }
 
-/* タブの土台(極薄。枠はボタンと同じ並びを薄く) */
+/* タブの土台(後ろをぼかしたすりガラス。ひょうたんと同じ) */
 :where([data-piyoron-style="glass"]) :where(.piyo-tabs) {
-  --piyo-s-fill: var(--piyo-glass-tabs-track-fill);
+  --piyo-s-fill: var(--piyo-glass-frost-fill);
   --piyo-s-edge-opacity: var(--piyo-glass-tabs-track-edge-opacity);
+  -webkit-backdrop-filter: blur(var(--piyo-glass-backdrop-blur)) saturate(var(--piyo-glass-backdrop-saturate));
+  backdrop-filter: blur(var(--piyo-glass-backdrop-blur)) saturate(var(--piyo-glass-backdrop-saturate));
   --piyo-s-edge-inset: calc(var(--piyo-tabs-track-border) * -1);
+}
+
+/* すりガラスの上の文字(後ろに濃い色が来ても読めるよう、少し濃くする) */
+:where([data-piyoron-style="glass"]) :where(.piyo-tab),
+:where([data-piyoron-style="glass"]) :where(.piyo-tabs[data-piyo-dragging]) :where(.piyo-tab:not([data-piyo-preview])) {
+  color: var(--piyo-glass-frost-content-muted);
+}
+
+/* すりガラスの上の、選んだ項目の文字 */
+:where([data-piyoron-style="glass"]) :where(.piyo-tabs:not([data-piyo-dragging])) :where(.piyo-tab[aria-selected="true"]),
+:where([data-piyoron-style="glass"]) :where(.piyo-tabs[data-piyo-dragging]) :where(.piyo-tab[data-piyo-preview]) {
+  color: var(--piyo-glass-frost-content-selected);
 }
 
 /* タブのつまみ(通常ボタンと選んだチップの中間。線状の影は枠の上) */
@@ -678,6 +1035,62 @@
 :where([data-piyoron-style="glass"]) :where(button.piyo-card, a.piyo-card, .piyo-card[role="button"], .piyo-card.piyo-pressable) {
   --piyo-s-edge-opacity: var(--piyo-glass-card-edge-opacity);
   --piyo-s-ring-color: var(--piyo-color-ring-shadow);
+}
+
+/* 塗りカード(主な色) */
+:where([data-piyoron-style="glass"]) :where(.piyo-card.piyo-primary) {
+  --piyo-s-fill: var(--piyo-glass-card-primary-fill);
+  --piyo-s-edge: var(--piyo-glass-tone-edge-primary);
+  --piyo-s-edge-opacity: 1;
+}
+
+/* 塗りカード(赤) */
+:where([data-piyoron-style="glass"]) :where(.piyo-card.piyo-danger) {
+  --piyo-s-fill: var(--piyo-glass-tone-danger-fill);
+  --piyo-s-edge: var(--piyo-glass-tone-edge-danger);
+  --piyo-s-edge-opacity: 1;
+}
+
+/* 入力欄(濃いめの塗りと内側の影で、少し凹ませる)
+   sheen は枠の色の並びを薄く混ぜるプリセット(しゃぼん)だけにある。その上に、並びが sheen-ratio の分だけ透ける濃さで塗る */
+:where([data-piyoron-style="glass"]) :where(.piyo-field, .piyo-switch) {
+  --piyo-field-tint: var(--piyo-glass-field-tint);
+  --piyo-field-base: color-mix(in srgb,
+    color-mix(in srgb, var(--piyo-color-primary) calc(var(--piyo-field-tint) * var(--piyo-glass-field-base-ratio) * 100%), var(--piyo-color-surface))
+    calc((1 - var(--piyo-field-tint) * var(--piyo-glass-field-sheen-ratio)) * 100%), transparent);
+  --piyo-s-fill: linear-gradient(var(--piyo-field-base), var(--piyo-field-base)), var(--piyo-glass-field-sheen);
+  --piyo-s-shadow: var(--piyo-glass-field-shadow);
+  --piyo-s-edge: var(--piyo-glass-field-edge);
+  --piyo-s-edge-mask: var(--piyo-glass-edge-mask-md);
+}
+
+/* 左右が丸い入力欄と、スイッチの土台の枠 */
+:where([data-piyoron-style="glass"]) :where(.piyo-field.piyo-pill, .piyo-switch) {
+  --piyo-s-edge-mask: var(--piyo-glass-edge-mask-pill);
+}
+
+/* 書いている入力欄(塗りを薄め、ボタンと同じ枠にする) */
+:where([data-piyoron-style="glass"]) :where(.piyo-field:focus-within) {
+  --piyo-field-tint: var(--piyo-glass-field-tint-focus);
+  --piyo-s-edge: var(--piyo-glass-edge);
+}
+
+/* オンのスイッチの土台(主な色を濃くする) */
+:where([data-piyoron-style="glass"]) :where(.piyo-switch:has(> input:checked)) {
+  --piyo-field-tint: var(--piyo-glass-switch-on-tint);
+}
+
+/* モーダル(カードと同じ斜めの塗りを透かさずに、外の影を付ける) */
+:where([data-piyoron-style="glass"]) :where(.piyo-modal) {
+  --piyo-s-fill: var(--piyo-glass-modal-fill);
+  --piyo-s-shadow: var(--piyo-glass-modal-shadow);
+  --piyo-s-edge-opacity: var(--piyo-glass-modal-edge-opacity);
+  --piyo-s-edge-mask: var(--piyo-glass-edge-mask-lg);
+}
+
+/* エラーのモーダル(枠を赤くする) */
+:where([data-piyoron-style="glass"]) :where(.piyo-modal.piyo-danger) {
+  --piyo-s-edge: var(--piyo-glass-tone-edge-danger);
 }
 
 /* メニューの面(塗り、1本の枠、外の影、後ろのぼかし。形とくり抜きは JS が描く) */
@@ -844,7 +1257,7 @@
   --piyo-s-fill: var(--piyo-glass-frost-fill);
   --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur)) saturate(var(--piyo-glass-backdrop-saturate));
   --piyo-s-edge: var(--piyo-glass-edge);
-  --piyo-s-edge-opacity: var(--piyo-glass-frost-edge-opacity);
+  --piyo-s-edge-opacity: var(--piyo-glass-tabs-track-edge-opacity);
   --piyo-s-ring-color: transparent;
 }
 
@@ -861,12 +1274,12 @@
   --piyo-s-ring-y: var(--piyo-glass-tabs-ring-offset-y);
 }
 
-/* Glass: ひょうたんとパネルを合わせた面(カードと同じ) */
+/* Glass: ひょうたんとパネルを合わせた面(押せないカードと同じ) */
 :where([data-piyoron-style="glass"]) :where(.piyo-gourd-panel-surface) {
   --piyo-s-fill: var(--piyo-glass-card-fill);
   --piyo-s-edge: var(--piyo-glass-edge);
-  --piyo-s-edge-opacity: var(--piyo-glass-card-edge-opacity);
-  --piyo-s-ring-color: var(--piyo-color-ring-shadow);
+  --piyo-s-edge-opacity: var(--piyo-glass-card-static-edge-opacity);
+  --piyo-s-ring-color: color-mix(in srgb, var(--piyo-color-ring-shadow) calc(var(--piyo-glass-card-static-ring-opacity) * 100%), transparent);
   --piyo-s-ring-width: var(--piyo-glass-card-ring-width);
   --piyo-s-ring-blur: var(--piyo-glass-card-ring-blur);
   --piyo-s-ring-x: var(--piyo-glass-card-ring-offset-x);
@@ -905,12 +1318,12 @@
   height: 100%;
 }
 
-/* Glass: ジニーの面(カードと同じ) */
+/* Glass: ジニーの面(押せないカードと同じ) */
 :where([data-piyoron-style="glass"]) :where(.piyo-genie-surface) {
   --piyo-s-fill: var(--piyo-glass-card-fill);
   --piyo-s-edge: var(--piyo-glass-edge);
-  --piyo-s-edge-opacity: var(--piyo-glass-card-edge-opacity);
-  --piyo-s-ring-color: var(--piyo-color-ring-shadow);
+  --piyo-s-edge-opacity: var(--piyo-glass-card-static-edge-opacity);
+  --piyo-s-ring-color: color-mix(in srgb, var(--piyo-color-ring-shadow) calc(var(--piyo-glass-card-static-ring-opacity) * 100%), transparent);
   --piyo-s-ring-width: var(--piyo-glass-card-ring-width);
   --piyo-s-ring-blur: var(--piyo-glass-card-ring-blur);
   --piyo-s-ring-x: var(--piyo-glass-card-ring-offset-x);

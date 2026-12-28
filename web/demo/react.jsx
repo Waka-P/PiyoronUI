@@ -3,8 +3,8 @@
 import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  PiyoButton, PiyoCard, PiyoChip, PiyoChipGroup, PiyoChipItem, PiyoGenie, PiyoGourdPanel, PiyoGourdTabs, PiyoMenu, PiyoMenuDivider,
-  PiyoMenuGroup, PiyoMenuItem, PiyoPressable, PiyoTabs, PiyoTheme, piyoPresets, seedFromHue, usePiyoMenu,
+  PiyoButton, PiyoCard, PiyoChip, PiyoChipGroup, PiyoChipItem, PiyoErrorModal, PiyoGenie, PiyoGourdPanel, PiyoGourdTabs, PiyoMenu, PiyoMenuDivider,
+  PiyoMenuGroup, PiyoMenuItem, PiyoModal, PiyoPressable, PiyoSwitch, PiyoTabs, PiyoTextField, PiyoTheme, piyoPresets, seedFromHue, usePiyoMenu,
 } from '../src/react/index.js';
 import { ICONS, barFraction, cssColor, drawBackdrop, drawBiasSlider, drawHueBar } from './draw.js';
 
@@ -266,13 +266,81 @@ function MenuSection({ colorKey }) {
   );
 }
 
+// 入力欄のまとまり
+function FieldSection() {
+  return (
+    <Section title="入力欄">
+      <Caption>1行</Caption>
+      <PiyoTextField placeholder="名前" />
+      <Caption>左右に印</Caption>
+      <PiyoTextField placeholder="探す" shape="pill" leading={<Icon name="search" />} trailing="円" />
+      <Caption>複数行</Caption>
+      <PiyoTextField placeholder="メモ" multiline rows={4} />
+      <Caption>無効</Caption>
+      <PiyoTextField value="入力できない" aria-label="無効の入力欄" disabled />
+    </Section>
+  );
+}
+
+// 左に名前、右にトグルボタンの1行
+function SwitchRow({ label, ...props }) {
+  return <label className="switch-row">{label}<PiyoSwitch {...props} /></label>;
+}
+
+// トグルボタンのまとまり
+function SwitchSection() {
+  return (
+    <Section title="トグルボタン">
+      <SwitchRow label="通知" defaultChecked />
+      <SwitchRow label="自動で保存" />
+      <SwitchRow label="無効(オン)" checked disabled />
+      <SwitchRow label="無効(オフ)" checked={false} disabled />
+    </Section>
+  );
+}
+
+// モーダルのまとまり
+function ModalSection() {
+  const [shown, setShown] = useState(null);
+  const [result, setResult] = useState('まだ開いていない');
+  const [name, setName] = useState('');
+  // 閉じて、押したものを表示する関数を作る
+  const close = (text) => () => {
+    setShown(null);
+    setResult(text);
+  };
+  return (
+    <Section title="モーダル">
+      <div className="flow" style={{ columnGap: 12 }}>
+        {['確認', '削除', '入力', 'エラー', '長い文'].map((n) => <PiyoButton key={n} onClick={() => setShown(n)}>{n}</PiyoButton>)}
+      </div>
+      <Caption>結果: {result}</Caption>
+      <PiyoModal open={shown === '確認'} title="変更を保存しますか" message="保存すると、ほかの端末にも反映される。" confirmText="保存" onConfirm={close('保存')} onDismiss={close('キャンセル')} />
+      <PiyoModal open={shown === '削除'} title="項目を削除しますか" message="削除すると元に戻せない。" confirmText="削除" confirmTone="danger" onConfirm={close('削除')} onDismiss={close('キャンセル')} />
+      <PiyoModal open={shown === '入力'} title="名前を変える" confirmText="変える" confirmDisabled={!name.trim()} onConfirm={close(`名前: ${name}`)} onDismiss={close('キャンセル')}>
+        <PiyoTextField value={name} onValueChange={setName} placeholder="名前" data-piyo-autofocus="" />
+      </PiyoModal>
+      <PiyoErrorModal open={shown === 'エラー'} title="保存できませんでした" message="通信が切れている。接続を確かめてから、もう一度試す。" onRetry={close('もう一度試す')} onDismiss={close('閉じる')} />
+      <PiyoModal open={shown === '長い文'} title="お知らせ" message={Array.from({ length: 40 }, (_, i) => `${i + 1} 行目の文`).join('\n')} confirmText={null} dismissText="閉じる" onDismiss={close('閉じる')} />
+    </Section>
+  );
+}
+
 // カードのまとまり
 function CardSection() {
   const [opened, setOpened] = useState(0);
+  const [unfolded, setUnfolded] = useState(false);
+  const [held, setHeld] = useState(false);
   return (
     <Section title="カード">
       <PiyoCard><span className="bold">お知らせ</span><Caption>中身を縦に並べる面。斜めのグラデーション、薄い枠、線状の影</Caption></PiyoCard>
       <PiyoCard onClick={() => setOpened((n) => n + 1)}><span className="bold">押せるカード</span><Caption>押すと縮む。押した回数: {opened}</Caption></PiyoCard>
+      <PiyoCard onClick={() => setUnfolded(!unfolded)} onLongClick={() => setHeld(true)}>
+        <span className="bold">開くカード</span>
+        <Caption>{held ? '長押しした' : '押すと開閉する。長押しも受ける'}</Caption>
+        {unfolded && <Caption>中身が増えると、カードの高さがなめらかに変わる</Caption>}
+      </PiyoCard>
+      <PiyoCard tone="primary"><span>請求対象額</span><span>¥12,800</span></PiyoCard>
     </Section>
   );
 }
@@ -410,16 +478,17 @@ function RailSection() {
   );
 }
 
-// 動かせる一覧の上に浮かべた、すりガラスのひょうたんのまとまり
+// 動かせる一覧の上に浮かべた、すりガラスのタブとひょうたんのまとまり
 function FrostedSection({ colorKey }) {
   const [value, setValue] = useState('home');
   return (
-    <Section title="すりガラスのひょうたん">
+    <Section title="すりガラスのタブとひょうたん">
       <div className="rail-stage frost-stage">
         <Backdrop colorKey={colorKey} />
         <div className="frost-list">
-          {Array.from({ length: 12 }, (_, i) => <PiyoCard key={i} className={i % 3 === 1 ? 'frost-accent' : undefined}>項目 {i + 1}</PiyoCard>)}
+          {Array.from({ length: 12 }, (_, i) => <PiyoCard key={i} tone={i % 3 === 1 ? 'primary' : 'default'}>項目 {i + 1}</PiyoCard>)}
         </div>
+        <PiyoTabs items={['すべて', '未読', '既読']} />
         <div className="frost-rail">
           <PiyoGourdTabs items={RAIL} value={value} onValueChange={setValue} orientation="horizontal" />
         </div>
@@ -486,7 +555,10 @@ function App() {
             <>
               <ButtonSection />
               <ChipSection />
+              <FieldSection />
               <TabsSection />
+              <SwitchSection />
+              <ModalSection />
               <MenuSection colorKey={colorKey} />
               <CardSection />
               <PressSection />

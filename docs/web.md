@@ -1,6 +1,6 @@
 # Web 版
 
-CSS だけで使える部品(ボタン、選ぶボタン、タブ、カード)と、JS が要る部品(メニュー、ひょうたん、ひょうたんとパネル、ジニー)がある。React 版は、この CSS と JS を使う薄い部品。見た目、寸法、動きは Android 版と同じにしてある。
+CSS だけで使える部品(ボタン、選ぶボタン、タブ、トグルボタン、入力欄、カード)と、JS が要る部品(モーダル、メニュー、ひょうたん、ひょうたんとパネル、ジニー)がある。React 版は、この CSS と JS を使う薄い部品。見た目、寸法、動きは Android 版と同じにしてある。
 
 ## 入れる
 
@@ -48,8 +48,11 @@ npm install piyoron-ui
 | `.piyo-btn` | ボタン。`.piyo-primary`、`.piyo-danger`、`.piyo-icon-btn`(円。大きさは `--piyo-btn-size`、アイコンは `--piyo-btn-icon-size`) | `:disabled` |
 | `.piyo-chip` | 選ぶボタン。並びは `.piyo-chip-group` | `aria-pressed` / `aria-checked` / `data-selected` |
 | `.piyo-tabs` | タブ。つまみは `.piyo-tabs-thumb`、項目は `.piyo-tab` | `--piyo-tabs-n`(数)、`--piyo-tabs-i`(選んだ番号)、`aria-selected` |
+| `.piyo-switch` | トグルボタン。中に `<input type="checkbox" role="switch">` と、つまみの `.piyo-switch-thumb.piyo-btn.piyo-icon-btn` | 中の `:checked` / `:disabled` |
+| `.piyo-field` | 入力欄。中に `.piyo-field-input`(`input` か `textarea`)と、左右の印の `.piyo-field-side`。`.piyo-pill` で左右が丸い形 | フォーカス中、中の `:disabled` |
+| `.piyo-modal` | モーダル(`dialog`)。中に `.piyo-modal-title`、`-body`、`-message`、`-actions`、エラーは `.piyo-danger` と `.piyo-modal-icon`。開閉は JS か `showModal()` | `open` |
 | `[data-piyo-open-side]` | メニューを開いているボタンに `menu.js` が付ける(`bottom` / `top` / `right` / `left`)。CSS がその側へ `--piyo-menu-open-grow` だけ大きくする | |
-| `.piyo-card` | カード。押せるなら `button.piyo-card.piyo-pressable`。角の丸みは `card.js` が大きさから決める(`--piyo-card-roundness`) | |
+| `.piyo-card` | カード。`.piyo-primary`、`.piyo-danger` で塗りカード。押せるなら `button.piyo-card.piyo-pressable`。角の丸みは `card.js` が大きさから決める(`--piyo-card-roundness`) | |
 | `.piyo-pressable` | 任意の要素に押したときの動きを付ける(押せるカードは `button.piyo-card.piyo-pressable`) | `:disabled` / `aria-disabled` |
 
 - スタイルは `data-piyoron-style`(`plain` が普通、`glass` がガラス風。React の `PiyoTheme` は省くと `plain`)、プリセットの色は `data-piyoron-palette`(`ocean` など)で切り替える。どの要素に付けてもよく、中の部品に効く
@@ -84,7 +87,7 @@ npm install piyoron-ui
 |---|---|
 | `--piyo-s-fill` | 塗り |
 | `--piyo-s-shadow` | 外の影(box-shadow) |
-| `--piyo-s-backdrop` | 後ろのぼかし(JS が描く面だけ。メニューとひょうたんで使う) |
+| `--piyo-s-backdrop` | 後ろのぼかし(JS が描く面だけ。メニューとひょうたんで使う。タブは CSS の `backdrop-filter`) |
 | `--piyo-s-edge` / `--piyo-s-edge-opacity` | 枠(スイープのグラデーション)と濃さ |
 | `--piyo-s-edge-mask` | 枠の形(角の丸みごとのマスク。`--piyo-glass-edge-mask-pill`、`-sm`、`-md`、`-lg`) |
 | `--piyo-s-ring-color` / `-width` / `-blur` / `-x` / `-y` | 線状の影 |
@@ -118,6 +121,10 @@ genie.setOpen(false);              // ボタンに吸い込まれる
 |---|---|---|
 | `PiyoTabs` | `.piyo-tabs` の中に `.piyo-tabs-thumb` と `.piyo-tab` | `selected`、`onSelect`。押す、矢印キー、長押ししたまま動かす、で選べる(つまみと `--piyo-tabs-i` も動かす) |
 | `dragSelect` | 入れ物の要素 | `items`(項目の要素の並びを返す関数)、`onPreview`、`onCommit`、`onCancel`。長押ししたまま動かして選ぶ仕組みを、ほかの部品に付ける |
+| `showPiyoModal` / `showPiyoError` | なし(作って出し、閉じたら消す) | `title`、`message`、`content`(要素)、ボタンの文字。決めたら true になる Promise を返す([modal.md](components/modal.md)) |
+| `PiyoModal` | 自分で書いた `dialog.piyo-modal` | `onDismiss`、`dismissible`。`open()`、`close()` |
+| `piyoAnimateSize` | 中身で高さが変わる要素 | なし。止める関数を返す |
+| `piyoLongPress` | 押せる要素 | 長押しで呼ぶ関数。止める関数を返す |
 | `PiyoMenu` | ボタンと `.piyo-menu`(中身は自由) | `transition`(`fade` 既定、`scale`、`genie`、`none`)、`side`(`bottom`、`top`、`right`、`left`)、`align`(下の表か -1〜1 の数) |
 | `PiyoMenuGroup` | なし | 中のメニューの既定。開いている間にほかのボタンへ移ると滑って切り替わる |
 | `GourdTabRail` | `.piyo-gourd` と `.piyo-gourd-button` | `data-orientation="horizontal"` で横、`bouncy` で弾む動き。矢印キー、Home、End で項目を移れる(Tab で止まるのは選んだ丸ボタンだけ) |
@@ -174,7 +181,9 @@ import { PiyoTheme, PiyoButton, PiyoChipGroup, PiyoChipItem, PiyoTabs, PiyoMenu,
 | `PiyoTheme` | `preset` か `seed`(シード色)、`reduceMotion`。メニューはこの中に出す |
 | `PiyoButton` / `PiyoCard` / `PiyoChip` | ふつうの `button` / `div`。円のボタンは `size`、`iconSize` |
 | `PiyoChipGroup` / `PiyoChipItem` | Radix の ToggleGroup(矢印キーで移れる) |
-| `PiyoTabs` / `PiyoTabPanel` | Radix の Tabs |
+| `PiyoTabs` / `PiyoTabPanel` | Radix の Tabs。`disabled` で全体を無効にする |
+| `PiyoSwitch` / `PiyoTextField` | ふつうの `input` / `textarea`。`className` と `style` は、外側の面に付く |
+| `PiyoModal` / `PiyoErrorModal` | JS 版のモーダル。`open` と `onDismiss` で開閉する。テーマの中に出す |
 | `PiyoMenu` / `PiyoMenuGroup` / `PiyoMenuItem` / `PiyoMenuDivider` / `usePiyoMenu` | JS 版のメニュー。ボタンは `trigger` か `icon` と `label`。中身から閉じるときは `usePiyoMenu().close()` |
 | `PiyoGourdTabs` / `PiyoGourdPanel` | JS 版のひょうたん。`value`(と `open`)を渡さなければ中で持つ(`defaultValue`、`defaultOpen`) |
 | `PiyoGenie` | JS 版のジニー。`anchor` は吸い込まれる先(要素か ref) |
@@ -216,6 +225,10 @@ React 版を使うときは、`react`、`react-dom`、`@radix-ui/react-tabs`、`
 | 開閉中のメニューの後ろのぼかし | 薄くしている間は効かないことがある | 親を半透明にすると、ブラウザが後ろのぼかしを切る |
 | 選ぶボタンとボタンの文字の行の高さ | 1(文字の大きさと同じ) | Android は書体の行の高さで決まり、端末で変わる。近い値に固定した |
 | 1文字の選ぶボタンの横の間隔 | 押せる範囲の余白は縦だけ。幅が 48px より狭い選ぶボタンは、Android 版より横の間隔が数 px 狭い | 中身の幅に合わせた余白は CSS で付けられない |
+| タブのすりガラス | Glass なら自動(Android は `backdrop` を渡す) | ブラウザには後ろをぼかす仕組みがある |
+| すりガラスのタブとひょうたんの枠 | 不透明度 .3(Android の `backdrop` ありは .6)。濃くするときは、要素に `--piyo-s-edge-opacity` を付ける | Web はどこに置いてもすりガラスになる。.6 だと、ふつうに置いたときに Android 版の .3 より濃く見える |
+| 大きさの変化 | 高さだけ | 横幅は並べ方で決まることが多く、画面の大きさの変化と見分けにくい |
+| 入力欄の `drawBehindText` | ない | ブラウザの入力欄では、文字の位置を取れない |
 | 書体 | トークンの書体(なければ OS の書体) | Android 版は端末の書体を使う |
 | 押したときの動きの終わり | 動きが止まった瞬間に、文字と線が少し鮮明になり、表示の倍率によっては位置が 1px 未満ずれる(100% と 150% ではほぼ見えない) | ブラウザは、動きの間は描いたものを拡大して表示し、止まると最後の大きさで描き直す。Android は毎コマ描き直しても文字が跳ねない |
 | 125% や 150% の表示での枠の太さ | 画素の途中に来る縁は、1割強薄く見えることがある(100% と 200% ではどこも同じ太さ) | ブラウザは、グラデーションの枠を画素にそろえて描けない。CSS の枠線(`border`)はそろうが、1色しか塗れない |

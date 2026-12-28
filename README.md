@@ -99,6 +99,11 @@ PiyoTabs(listOf("すべて", "未読", "既読"), index, { index = it })
 PiyoTextField(text, { text = it }, placeholder = "名前")
 PiyoTextField(query, { query = it }, placeholder = "探す", shape = Piyo.shapes.pill, leading = { PiyoIcon(searchIcon, null) })
 
+PiyoSwitch(on, { on = it })   // オンとオフを切り替えるトグルボタン
+
+if (open) PiyoModal("変更を保存しますか", { open = false }, message = "ほかの端末にも反映される。", confirmText = "保存", onConfirm = { save() })
+if (failed) PiyoErrorModal("保存できませんでした", { failed = false }, message = "通信が切れている。", onRetry = { save() })
+
 PiyoCard { PiyoText("お知らせ") }
 PiyoCard(onClick = {}, onLongClick = {}) { PiyoText("押せるカード") }
 PiyoCard(tone = PiyoTone.Primary) { PiyoText("目立たせたい金額") }   // 塗りのカード
@@ -120,6 +125,8 @@ PiyoIcon(icon, "説明")
 | 選ぶボタン | [docs/components/chip.md](docs/components/chip.md) |
 | タブ | [docs/components/tabs.md](docs/components/tabs.md) |
 | 入力欄 | [docs/components/text-field.md](docs/components/text-field.md) |
+| トグルボタン | [docs/components/switch.md](docs/components/switch.md) |
+| モーダル(通常、エラー) | [docs/components/modal.md](docs/components/modal.md) |
 | カード | [docs/components/card.md](docs/components/card.md) |
 | メニュー | [docs/components/menu.md](docs/components/menu.md)。メニューの中身を自作するときは `Modifier.piyoMenuSelectable()` で、長押ししたまま指を動かして選ぶ操作に対応できる |
 
@@ -167,6 +174,7 @@ val backdrop = rememberPiyoBackdrop()
 Box {
     Box(Modifier.fillMaxSize().piyoBackdropSource(backdrop)) { /* 一覧など */ }
     GourdTabRail(tabs, index, { index = it }, Modifier.align(Alignment.BottomCenter), backdrop = backdrop)
+    PiyoTabs(names, page, { page = it }, Modifier.align(Alignment.TopCenter), backdrop = backdrop)   // タブも同じ
 }
 
 // 外枠、印、アイコンの色を差し替える
@@ -215,9 +223,9 @@ import { PiyoTheme, PiyoButton } from 'piyoron-ui/react';
 
 | 使い方 | 部品 |
 |---|---|
-| CSS だけ | `.piyo-btn`、`.piyo-chip`、`.piyo-tabs`、`.piyo-card` |
+| CSS だけ | `.piyo-btn`、`.piyo-chip`、`.piyo-tabs`、`.piyo-switch`、`.piyo-field`、`.piyo-card` |
 | 押したときの動き | 任意の要素に `.piyo-pressable`。量と速さは `--piyo-press-*` で変える |
-| JS | メニュー、ひょうたん、ひょうたんとパネル、ジニー(`import { PiyoMenu } from 'piyoron-ui'`) |
+| JS | モーダル(`await showPiyoModal({ title })`、`showPiyoError`)、メニュー、ひょうたん、ひょうたんとパネル、ジニー(`import { PiyoMenu } from 'piyoron-ui'`) |
 | React | `import { PiyoButton, PiyoMenu } from 'piyoron-ui/react'` |
 
 詳しくは [docs/web.md](docs/web.md)。

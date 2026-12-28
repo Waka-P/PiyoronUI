@@ -26,6 +26,7 @@ import piyoron.core.PiyoState
 import piyoron.core.PiyoStyle
 import piyoron.core.PiyoTone
 import piyoron.core.SurfaceRole
+import piyoron.core.animatedContentColor
 import piyoron.core.baseContentColor
 import piyoron.core.blendStops
 import piyoron.core.PiyoChangingShape
@@ -60,8 +61,11 @@ internal object GlassStyle : PiyoStyle {
             SurfaceRole.TabTrack -> trackLook(roles, glass)
             SurfaceRole.FrostedTrack -> frostedTrackLook(roles, glass)
             SurfaceRole.TabThumb -> thumbLook(roles, glass)
+            SurfaceRole.SwitchThumb -> buttonLook(roles, glass, PiyoState(), PiyoTone.Default)
             SurfaceRole.Card -> cardLook(roles, glass, clickable = false, tone = tone)
             SurfaceRole.ClickableCard -> cardLook(roles, glass, clickable = true, tone = tone)
+            SurfaceRole.SwitchTrack -> switchTrackLook(roles, glass, state)
+            SurfaceRole.Modal -> modalLook(roles, glass, tone)
             SurfaceRole.Menu -> menuLook(glass)
             SurfaceRole.MenuItem -> menuItemLook(glass, state, tone)
             SurfaceRole.Divider -> GlassLook(fill = solidFill(glass.menuDivider), shadows = emptyList(), ring = null, edge = null)
@@ -72,7 +76,12 @@ internal object GlassStyle : PiyoStyle {
 
     // 面の上の文字・アイコンの色
     @Composable
-    override fun contentColor(role: SurfaceRole, state: PiyoState, tone: PiyoTone): Color = baseContentColor(role, state, tone)
+    override fun contentColor(role: SurfaceRole, state: PiyoState, tone: PiyoTone): Color {
+        if (role != SurfaceRole.FrostedTrack) return baseContentColor(role, state, tone)
+        val roles = Piyo.colors
+        val glass = remember(roles) { glassColors(roles) }
+        return animatedContentColor(role, if (state.selected) glass.frostContentSelected else glass.frostContentMuted)
+    }
 }
 
 // 線状の影
@@ -106,8 +115,8 @@ private fun Modifier.glassLayers(shape: Shape, look: GlassLook): Modifier {
 }
 
 // 形をブラシで塗る
-private fun DrawScope.fillShape(shape: Shape, brush: Brush) {
-    drawOutline(shape.createOutline(size, layoutDirection, this), brush)
+private fun DrawScope.fillShape(shape: Shape, brush: Brush, alpha: Float = 1f) {
+    drawOutline(shape.createOutline(size, layoutDirection, this), brush, alpha)
 }
 
 // 上から下へのグラデーションで塗る
@@ -164,16 +173,22 @@ private fun buttonLook(roles: PiyoColorRoles, glass: GlassColors, state: PiyoSta
 // 入力欄(濃いめの塗り、内側の影の凹み、フォーカス中はボタンと同じ枠)
 @Composable
 private fun fieldLook(roles: PiyoColorRoles, glass: GlassColors, state: PiyoState): GlassLook {
-    val spec = tween<Float>(if (Piyo.reduceMotion) 0 else PiyoTokens.Duration.Toggle)
-    val tint by animateFloatAsState(if (state.focused) GlassTokens.Field.TintFocus else GlassTokens.Field.Tint, spec, label = "fieldTint")
+    return sunkenLook(roles, glass, if (state.focused) GlassTokens.Field.TintFocus else GlassTokens.Field.Tint, state.focused, PiyoTokens.Duration.Toggle)
+}
+
+// 凹んだ面(入力欄とスイッチの土台)。target は主な色を混ぜる割合、swept は枠をボタンと同じスイープにするか
+@Composable
+private fun sunkenLook(roles: PiyoColorRoles, glass: GlassColors, target: Float, swept: Boolean, duration: Int): GlassLook {
+    val spec = tween<Float>(if (Piyo.reduceMotion) 0 else duration, easing = PiyoTokens.Easing.Standard)
+    // 動いている間に組み立て直さないよう、描くときに読む
+    val tint by animateFloatAsState(target, spec, label = "sunkenTint")
     val edgeWidth = GlassTokens.Edge.Width
-    val base = mixSrgb(roles.primary, roles.surface, tint * 0.5f)
     val rainbow = roles.toneEdge?.map { it.second }?.takeIf { it.size >= 2 }
     val fill: DrawScope.(Shape) -> Unit = if (rainbow == null) {
-        solidFill(mixSrgb(roles.primary, roles.surface, tint))
+        { shape -> fillShape(shape, SolidColor(mixSrgb(roles.primary, roles.surface, tint))) }
     } else {
         { shape ->
-            fillShape(shape, SolidColor(base))
+            fillShape(shape, SolidColor(mixSrgb(roles.primary, roles.surface, tint * 0.5f)))
             fillShape(shape, evenGradient(GlassTokens.Tone.FillAngle, rainbow.map { it.copy(alpha = tint * 1.2f) }).toBrush(size))
         }
     }
@@ -181,7 +196,7 @@ private fun fieldLook(roles: PiyoColorRoles, glass: GlassColors, state: PiyoStat
         fill = fill,
         shadows = glass.fieldShadow,
         ring = null,
-        edge = if (state.focused) {
+        edge = if (swept) {
             { shape -> strokeConicInside(shape, GlassTokens.Field.EdgeFocusWidth.toPx(), roles.edgeStops, 1f) }
         } else {
             { shape -> strokeInside(shape, edgeWidth.toPx(), SolidColor(glass.fieldEdge)) }
@@ -191,10 +206,13 @@ private fun fieldLook(roles: PiyoColorRoles, glass: GlassColors, state: PiyoStat
 
 // 主な操作をグラデーションで塗る(Web と同じ向き。押したときは少し暗く)
 private fun toneGradientFill(colors: List<Color>, at: List<Float>?, hover: Boolean): DrawScope.(Shape) -> Unit = { shape ->
-    val gradient = if (at != null && at.size == colors.size) PiyoGradient(GlassTokens.Tone.FillAngle, at.zip(colors)) else evenGradient(GlassTokens.Tone.FillAngle, colors)
-    fillShape(shape, gradient.toBrush(size))
+    fillShape(shape, toneGradient(colors, at).toBrush(size))
     if (hover) fillShape(shape, SolidColor(Color.Black.copy(alpha = GlassTokens.Tone.HoverDarken)))
 }
+
+// 主な操作の色の並びを、斜めのグラデーションにする(at は色の位置。なければ等間隔)
+private fun toneGradient(colors: List<Color>, at: List<Float>?): PiyoGradient =
+    if (at != null && at.size == colors.size) PiyoGradient(GlassTokens.Tone.FillAngle, at.zip(colors)) else evenGradient(GlassTokens.Tone.FillAngle, colors)
 
 // 色を等しい間隔で並べた、角度つきのグラデーション
 private fun evenGradient(angle: Float, colors: List<Color>): PiyoGradient =
@@ -274,6 +292,19 @@ private fun thumbLook(roles: PiyoColorRoles, glass: GlassColors) = GlassLook(
     ringOnTop = true,
 )
 
+// スイッチの土台(入力欄と同じ。オンのときは主な色を濃くする)
+@Composable
+private fun switchTrackLook(roles: PiyoColorRoles, glass: GlassColors, state: PiyoState): GlassLook =
+    sunkenLook(roles, glass, if (state.selected) GlassTokens.Switch.OnTint else GlassTokens.Field.Tint, swept = false, PiyoTokens.Switch.Duration)
+
+// モーダルの面(透けない塗り、ボタンと同じ枠、2段の外の影)。Danger は枠を赤くする
+private fun modalLook(roles: PiyoColorRoles, glass: GlassColors, tone: PiyoTone) = GlassLook(
+    fill = gradientFill(glass.modalFill),
+    shadows = glass.modalShadow,
+    ring = null,
+    edge = sweepEdge(if (tone == PiyoTone.Danger) glass.toneEdgeDanger else roles.edgeStops, GlassTokens.Modal.EdgeOpacity),
+)
+
 // メニューの面(半透明の面、主な色の薄い1本の枠、2段の外の影)
 private fun menuLook(glass: GlassColors) = GlassLook(
     fill = solidFill(glass.menuFill),
@@ -309,7 +340,7 @@ private fun cardLook(roles: PiyoColorRoles, glass: GlassColors, clickable: Boole
         )
         PiyoTone.Primary -> GlassLook(
             fill = roles.toneFill?.takeIf { it.size >= 2 }?.let { toneGradientFill(it, roles.toneFillAt, hover = false) }
-                ?: gradientFill(evenGradient(GlassTokens.Tone.FillAngle, listOf(roles.primary, roles.primaryStrong))),
+                ?: gradientFill(glass.cardPrimaryFill),
             shadows = emptyList(),
             ring = ring,
             edge = sweepEdge(glass.toneEdgePrimary),

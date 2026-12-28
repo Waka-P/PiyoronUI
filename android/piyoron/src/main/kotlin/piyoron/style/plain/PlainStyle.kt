@@ -9,6 +9,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import piyoron.core.Piyo
 import piyoron.core.PiyoState
@@ -21,18 +22,24 @@ import piyoron.tokens.PiyoColorRoles
 import piyoron.tokens.PiyoTokens
 import piyoron.tokens.PlainTokens
 
-// 飾りのない平らなスタイル(役割の色で塗るだけ。浮くメニュー、押せるカード、入力欄だけ細い枠)
+// 飾りのない平らなスタイル(役割の色で塗るだけ。浮くメニューとモーダル、押せるカード、入力欄、スイッチだけ細い枠)
 internal object PlainStyle : PiyoStyle {
 
     // role ごとに平らな面を描く
     @Composable
     override fun Modifier.surface(shape: Shape, role: SurfaceRole, state: PiyoState, tone: PiyoTone, fill: Color?): Modifier {
         val roles = Piyo.colors
-        val duration = if (Piyo.reduceMotion) 0 else if (role == SurfaceRole.MenuItem) PiyoTokens.Menu.ItemDuration else PiyoTokens.Duration.Toggle
+        val duration = when {
+            Piyo.reduceMotion -> 0
+            role == SurfaceRole.MenuItem -> PiyoTokens.Menu.ItemDuration
+            role == SurfaceRole.SwitchTrack -> PiyoTokens.Switch.Duration
+            else -> PiyoTokens.Duration.Toggle
+        }
         val color = animateColorAsState(fill ?: plainFill(roles, role, state, tone), tween(duration), label = "plain").value
         val edge = when {
             role == SurfaceRole.Field && state.focused -> roles.primary
-            role == SurfaceRole.Field || role == SurfaceRole.Menu || role == SurfaceRole.ClickableCard -> roles.ringShadow
+            role == SurfaceRole.Modal && tone == PiyoTone.Danger -> roles.danger
+            role == SurfaceRole.Field || role == SurfaceRole.SwitchTrack || role == SurfaceRole.Modal || role == SurfaceRole.Menu || role == SurfaceRole.ClickableCard -> roles.ringShadow
             else -> null
         }
         return drawBehind {
@@ -49,12 +56,14 @@ internal object PlainStyle : PiyoStyle {
 
 // role と状態ごとの塗りの色
 private fun plainFill(roles: PiyoColorRoles, role: SurfaceRole, state: PiyoState, tone: PiyoTone): Color = when (role) {
-    SurfaceRole.Field -> mixSrgb(roles.toneEdge?.takeIf { it.isNotEmpty() }?.let { it[it.size / 2].second } ?: roles.primary, roles.surface, if (state.focused) 0.1f else 0.2f)
+    SurfaceRole.Field -> sunkenFill(roles, if (state.focused) PlainTokens.Field.TintFocus else PlainTokens.Field.Tint)
+    SurfaceRole.SwitchTrack -> sunkenFill(roles, if (state.selected) PlainTokens.Switch.OnTint else PlainTokens.Field.Tint)
     SurfaceRole.Button -> when (tone) {
         PiyoTone.Default -> roles.fillSelectedBottom
         PiyoTone.Primary -> roles.toneFill?.takeIf { it.isNotEmpty() }?.let { plainToneFill(it, state.hovered) } ?: if (state.hovered) roles.primaryStrong else roles.primary
         PiyoTone.Danger -> if (state.hovered) roles.dangerStrong else roles.danger
     }
+    SurfaceRole.SwitchThumb -> roles.fillSelectedBottom.compositeOver(roles.surface)
     SurfaceRole.Chip -> if (state.selected) roles.fillSelectedBottom else roles.background
     SurfaceRole.Card, SurfaceRole.ClickableCard -> when (tone) {
         PiyoTone.Default -> roles.background
@@ -62,12 +71,16 @@ private fun plainFill(roles: PiyoColorRoles, role: SurfaceRole, state: PiyoState
         PiyoTone.Danger -> roles.danger
     }
     SurfaceRole.TabTrack, SurfaceRole.FrostedTrack, SurfaceRole.Divider -> roles.background
-    SurfaceRole.TabThumb, SurfaceRole.Menu -> roles.surface
+    SurfaceRole.TabThumb, SurfaceRole.Modal, SurfaceRole.Menu -> roles.surface
     SurfaceRole.MenuItem -> {
         val active = state.enabled && (state.hovered || state.focused || state.pressed)
         if (active) roles.fillSelectedBottom else roles.fillSelectedBottom.copy(alpha = 0f)
     }
 }
+
+// 入力欄とスイッチの土台の塗り(主な色を面に混ぜる。並びを持つプリセットは真ん中の色)
+private fun sunkenFill(roles: PiyoColorRoles, tint: Float): Color =
+    mixSrgb(roles.toneEdge?.takeIf { it.isNotEmpty() }?.let { it[it.size / 2].second } ?: roles.primary, roles.surface, tint)
 
 // 主な操作の色の並びから、Plain の1色を決める(真ん中の色。マウスを乗せたら少し暗く)
 internal fun plainToneFill(colors: List<Color>, hovered: Boolean): Color {

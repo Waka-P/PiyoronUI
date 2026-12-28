@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import piyoron.core.LocalPiyoContentColor
 import piyoron.core.LocalPiyoTextStyle
 import piyoron.core.Piyo
+import piyoron.core.PiyoBackdrop
 import piyoron.core.PiyoState
 import piyoron.core.PiyoText
 import piyoron.core.dragSelect
@@ -28,9 +29,11 @@ import piyoron.core.dragSelectItem
 import piyoron.core.rememberDragSelectState
 import piyoron.core.PiyoTone
 import piyoron.core.SurfaceRole
+import piyoron.core.canFrost
 import piyoron.core.disabledAlpha
 import piyoron.core.focusRing
 import piyoron.core.piyoSurface
+import piyoron.core.piyoTrackSurface
 import piyoron.core.rememberIndicatorMotion
 import piyoron.core.rememberPiyoState
 import piyoron.effects.genie.reportGenieAnchor
@@ -47,6 +50,7 @@ object PiyoTabsDefaults {
 }
 
 // 切り替えのタブ。選んだ項目へつまみが滑る
+// backdrop(後ろの中身)を渡すと、土台がすりガラスになる(Glass、Android 12 以上)
 @Composable
 fun PiyoTabs(
     tabs: List<String>,
@@ -54,6 +58,7 @@ fun PiyoTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    backdrop: PiyoBackdrop? = null,
     indicator: @Composable () -> Unit = { PiyoTabsDefaults.Indicator() },
 ) {
     val count = tabs.size.coerceAtLeast(1)
@@ -61,11 +66,12 @@ fun PiyoTabs(
     val drag = rememberDragSelectState()
     val shown = drag.preview as? Int ?: selectedIndex
     val motion = rememberIndicatorMotion(shown, PiyoTokens.Duration.Segmented, PiyoTokens.Easing.Standard)
+    val role = if (backdrop != null && canFrost()) SurfaceRole.FrostedTrack else SurfaceRole.TabTrack
     val inset = PiyoTokens.Tabs.TrackPadding + PiyoTokens.Tabs.TrackBorder
     Box(
         modifier = modifier
             .reportGenieAnchor(Piyo.shapes.pill)
-            .piyoSurface(Piyo.shapes.pill, SurfaceRole.TabTrack)
+            .piyoTrackSurface(Piyo.shapes.pill, backdrop)
             .disabledAlpha(enabled)
             .padding(inset)
             .selectableGroup()
@@ -81,7 +87,7 @@ fun PiyoTabs(
         }
         Row {
             tabs.forEachIndexed { i, label ->
-                TabItem(label, i == selectedIndex, i == shown, enabled, { onSelect(i) }, Modifier.weight(1f).dragSelectItem(drag, i, enabled) { onSelect(i) })
+                TabItem(label, role, i == selectedIndex, i == shown, enabled, { onSelect(i) }, Modifier.weight(1f).dragSelectItem(drag, i, enabled) { onSelect(i) })
             }
         }
     }
@@ -89,10 +95,10 @@ fun PiyoTabs(
 
 // タブの1項目。shown は印が乗っているか(長押しで動かしている間は、選んだ項目と違うことがある)
 @Composable
-private fun TabItem(label: String, selected: Boolean, shown: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun TabItem(label: String, role: SurfaceRole, selected: Boolean, shown: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val source = remember { MutableInteractionSource() }
     val state = rememberPiyoState(source, selected = shown, enabled = enabled)
-    val color = Piyo.style.contentColor(SurfaceRole.TabTrack, state, PiyoTone.Default)
+    val color = Piyo.style.contentColor(role, state, PiyoTone.Default)
     val minHeight = PiyoTokens.Touch.MinSize - (PiyoTokens.Tabs.TrackPadding + PiyoTokens.Tabs.TrackBorder) * 2
     Box(
         modifier = modifier

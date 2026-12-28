@@ -64,8 +64,7 @@ import piyoron.core.PiyoTone
 import piyoron.core.SurfaceRole
 import piyoron.core.focusRing
 import piyoron.core.lerp
-import piyoron.core.canBlurBackdrop
-import piyoron.core.piyoBackdropBlur
+import piyoron.core.piyoTrackSurface
 import piyoron.core.piyoSurface
 import piyoron.core.dragSelect
 import piyoron.core.dragSelectItem
@@ -75,7 +74,6 @@ import piyoron.core.rememberPiyoState
 import piyoron.effects.genie.GenieFrame
 import piyoron.effects.genie.genie
 import piyoron.effects.genie.reportGenieAnchor
-import piyoron.tokens.GlassTokens
 import piyoron.tokens.PiyoTokens
 import kotlin.math.PI
 import kotlin.math.abs
@@ -100,13 +98,7 @@ object GourdTabRailDefaults {
     // ひょうたんの外枠(現在のスタイルの面)。backdrop を渡すと、後ろをぼかしたすりガラスにする
     @Composable
     fun Track(shape: Shape, backdrop: PiyoBackdrop? = null): Modifier =
-        if (backdrop != null && Piyo.style.frosted && canBlurBackdrop) {
-            Modifier
-                .piyoBackdropBlur(backdrop, shape, GlassTokens.Backdrop.Blur, GlassTokens.Backdrop.Saturate)
-                .piyoSurface(shape, SurfaceRole.FrostedTrack)
-        } else {
-            Modifier.piyoSurface(shape, SurfaceRole.TabTrack)
-        }
+        Modifier.piyoTrackSurface(shape, backdrop)
 
     // 選んだ項目の印(現在のスタイルの面)。shape は動きに合わせて変わる印の形
     @Composable

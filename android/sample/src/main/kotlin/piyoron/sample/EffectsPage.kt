@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import piyoron.components.PiyoButton
 import piyoron.components.PiyoCard
+import piyoron.components.PiyoTabs
 import piyoron.components.PiyoChipGroup
 import piyoron.components.PiyoIconButton
 import piyoron.core.LocalPiyoTextStyle
@@ -95,7 +96,7 @@ fun EffectsPage() {
         GourdTabRail(RailTabs, index, { index = it }, orientation = Orientation.Horizontal, bouncy = true)
         Caption("横向き(orientation = Horizontal)")
     }
-    Section("すりガラスのひょうたん") {
+    Section("すりガラスのタブとひょうたん") {
         FrostedRail()
         Caption("一覧を動かすと、後ろがぼけて透ける(backdrop)")
     }
@@ -131,10 +132,11 @@ private fun RailWithPanel(side: GourdSide, align: GourdAlignment) {
     }
 }
 
-// 動かせる一覧の上に浮かべた、すりガラスのひょうたん
+// 動かせる一覧の上に浮かべた、すりガラスのタブとひょうたん
 @Composable
 private fun FrostedRail() {
     var index by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val backdrop = rememberPiyoBackdrop()
     Box(Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(16.dp))) {
         Box(Modifier.fillMaxSize().piyoBackdropSource(backdrop)) {
@@ -148,6 +150,13 @@ private fun FrostedRail() {
                 }
             }
         }
+        PiyoTabs(
+            listOf("すべて", "未読", "既読"),
+            tab,
+            { tab = it },
+            Modifier.align(Alignment.TopCenter).padding(14.dp).fillMaxWidth(),
+            backdrop = backdrop,
+        )
         GourdTabRail(
             RailTabs,
             index,

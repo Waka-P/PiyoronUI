@@ -1,12 +1,14 @@
-// 基本の部品(テーマ、ボタン、選ぶボタン、タブ、カード)。見た目は piyoron.css のクラスに任せる
+// 基本の部品(テーマ、ボタン、選ぶボタン、タブ、カード、スイッチ、入力欄)。見た目は piyoron.css のクラスに任せる
 
-import { createContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { setPiyoPreset, setPiyoSeed } from '../theme.js';
 import { piyoPressStyle } from '../press.js';
 import '../card.js';
 import { dragSelect } from '../drag-select.js';
+import { piyoAnimateSize } from '../resize.js';
+import { piyoLongPress } from '../long-press.js';
 
 // クラス名をつなぐ(空は飛ばす)
 export function cx(...names) {
@@ -108,8 +110,8 @@ function toItem(item) {
   return typeof item === 'object' ? item : { value: String(item), label: item };
 }
 
-// タブ。items は項目の並び。つまみは選んだ項目へ滑る。中身は PiyoTabPanel で置く。className と style はタブの帯に付く
-export function PiyoTabs({ items, value, defaultValue, onValueChange, className, style, children, ...props }) {
+// タブ。items は項目の並び。つまみは選んだ項目へ滑る。中身は PiyoTabPanel で置く。className と style はタブの帯に付く。disabled で全体を無効にする
+export function PiyoTabs({ items, value, defaultValue, onValueChange, disabled, className, style, children, ...props }) {
   const list = items.map(toItem);
   const [current, setCurrent] = useControllable(value, defaultValue ?? list[0]?.value, onValueChange);
   const index = Math.max(0, list.findIndex((i) => i.value === current));
@@ -133,7 +135,7 @@ export function PiyoTabs({ items, value, defaultValue, onValueChange, className,
       <Tabs.List ref={listRef} className={cx('piyo-tabs', className)} style={{ '--piyo-tabs-n': list.length, '--piyo-tabs-i': shown, ...style }}>
         <span className="piyo-tabs-thumb" aria-hidden="true" />
         {list.map((item, i) => (
-          <Tabs.Trigger key={item.value} value={item.value} className="piyo-tab" disabled={item.disabled} data-piyo-preview={preview !== null && i === shown ? '' : undefined}>
+          <Tabs.Trigger key={item.value} value={item.value} className="piyo-tab" disabled={disabled || item.disabled} data-piyo-preview={preview !== null && i === shown ? '' : undefined}>
             {item.label}
           </Tabs.Trigger>
         ))}
@@ -158,18 +160,72 @@ export function PiyoPressable({ as: Tag = 'button', motion, className, style, ..
   return <Tag {...extra} className={cx('piyo-pressable', className)} style={{ ...piyoPressStyle(motion), ...style }} {...props} />;
 }
 
-// カード。onClick を渡すと押せるカード(ボタン)になる
-export function PiyoCard({ onClick, className, children, ...props }) {
-  if (onClick) {
+// 使う側の ref と、中で使う ref の両方に要素を渡す
+function useMergedRef(inner, outer) {
+  return useCallback((el) => {
+    inner.current = el;
+    if (typeof outer === 'function') return outer(el);
+    if (outer) outer.current = el;
+    return undefined;
+  }, [inner, outer]);
+}
+
+// カード。onClick か onLongClick(長押し)を渡すと押せるカード(ボタン)になる。tone が primary なら主な色で塗ったカード
+// 中身で高さが変わるとなめらかに変わる(animateSize={false} で外せる)
+export function PiyoCard({ onClick, onLongClick, tone = 'default', animateSize = true, className, children, ref, ...props }) {
+  const inner = useRef(null);
+  const merged = useMergedRef(inner, ref);
+  const long = useRef(onLongClick);
+  long.current = onLongClick;
+  const clickable = Boolean(onClick || onLongClick);
+  const holdable = Boolean(onLongClick);
+  useLayoutEffect(() => (animateSize ? piyoAnimateSize(inner.current) : undefined), [animateSize, clickable]);
+  useEffect(() => (holdable ? piyoLongPress(inner.current, () => long.current?.()) : undefined), [holdable]);
+  const names = cx('piyo-card', clickable && 'piyo-pressable', tone !== 'default' && `piyo-${tone}`, className);
+  if (clickable) {
     return (
-      <button type="button" onClick={onClick} className={cx('piyo-card', 'piyo-pressable', className)} {...props}>
+      <button type="button" ref={merged} onClick={onClick} className={names} {...props}>
         {children}
       </button>
     );
   }
   return (
-    <div className={cx('piyo-card', className)} {...props}>
+    <div ref={merged} className={names} {...props}>
       {children}
+    </div>
+  );
+}
+
+// オンとオフを切り替えるスイッチ(トグルボタン)。checked を渡さなければ中で持つ(最初は defaultChecked)
+// className と style は土台に、ほかの指定(disabled、aria-label、ref など)は中の input に付く
+export function PiyoSwitch({ checked, defaultChecked = false, onCheckedChange, className, style, ...props }) {
+  const [on, setOn] = useControllable(checked, defaultChecked, onCheckedChange);
+  return (
+    <span className={cx('piyo-switch', className)} style={style}>
+      <input type="checkbox" role="switch" checked={on} onChange={(e) => setOn(e.target.checked)} {...props} />
+      <span className="piyo-switch-thumb piyo-btn piyo-icon-btn" />
+    </span>
+  );
+}
+
+// 入力欄。leading と trailing は左右の印、multiline で複数行、shape は medium か pill、minHeight は最小の高さ(px)
+// className と style は入力欄の面に、ほかの指定(placeholder、disabled、type、ref など)は中の input か textarea に付く
+export function PiyoTextField({ value, defaultValue = '', onValueChange, multiline = false, leading, trailing, shape = 'medium', minHeight, className, style, ref, ...props }) {
+  const [text, setText] = useControllable(value, defaultValue, onValueChange);
+  const inner = useRef(null);
+  const merged = useMergedRef(inner, ref);
+  const Tag = multiline ? 'textarea' : 'input';
+  // 印や余白を押したときも、文字を入れる所にフォーカスする(印の中のボタンなどはそのまま)
+  const focus = (e) => {
+    if (e.target === inner.current || e.target.closest('button, a, input, textarea, select')) return;
+    e.preventDefault();
+    inner.current.focus();
+  };
+  return (
+    <div className={cx('piyo-field', shape === 'pill' && 'piyo-pill', className)} style={{ ...(minHeight && { minHeight }), ...style }} onMouseDown={focus}>
+      {leading != null && <span className="piyo-field-side">{leading}</span>}
+      <Tag ref={merged} className="piyo-field-input" value={text} onChange={(e) => setText(e.target.value)} {...props} />
+      {trailing != null && <span className="piyo-field-side">{trailing}</span>}
     </div>
   );
 }

@@ -58,8 +58,8 @@ import { setPiyoPreset, PiyoMenu } from 'piyoron-ui';
 | 読み込むもの | 中身 |
 |---|---|
 | `piyoron-ui/tokens.css` | 色、角丸、動きの CSS 変数 |
-| `piyoron-ui/piyoron.css` | 部品の CSS(`.piyo-btn`、`.piyo-chip`、`.piyo-tabs`、`.piyo-card`、`.piyo-pressable` など) |
-| `piyoron-ui` | JS(色の切り替え、メニュー、ひょうたん、ジニー、押したときの動き) |
+| `piyoron-ui/piyoron.css` | 部品の CSS(`.piyo-btn`、`.piyo-chip`、`.piyo-tabs`、`.piyo-switch`、`.piyo-field`、`.piyo-modal`、`.piyo-card`、`.piyo-pressable` など) |
+| `piyoron-ui` | JS(色の切り替え、モーダル、メニュー、ひょうたん、ジニー、押したときの動き) |
 | `piyoron-ui/react` | React 版の部品 |
 
 部品ごとの使い方は [docs/web.md](https://github.com/Waka-P/PiyoronUI/blob/main/docs/web.md)。

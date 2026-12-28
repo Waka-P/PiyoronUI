@@ -8,4 +8,7 @@ export { PaintedSurface } from './surface.js';
 export { startPiyoPress, piyoPressStyle, setPiyoPress } from './press.js';
 export { startPiyoCards, cardRadius } from './card.js';
 export { PiyoTabs } from './tabs.js';
+export { PiyoModal, showPiyoModal, showPiyoError } from './modal.js';
+export { piyoAnimateSize } from './resize.js';
+export { piyoLongPress } from './long-press.js';
 export { dragSelect } from './drag-select.js';

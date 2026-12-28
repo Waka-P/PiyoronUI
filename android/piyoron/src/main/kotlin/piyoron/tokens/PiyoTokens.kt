@@ -138,6 +138,47 @@ object PiyoTokens {
         val FadeEasing = CubicBezierEasing(0f, 0f, 0.58f, 1f)
     }
 
+    object Switch {
+        val Width = 48.dp
+        val Height = 28.dp
+        // つまみの大きさ(円のボタンに対する倍率。38 → 22)
+        val ThumbScale = 0.579f
+        // つまみのまわりの余白
+        val Padding = 3.dp
+        // つまみが滑り、土台の色が変わる時間
+        val Duration = 320
+    }
+
+    object Modal {
+        val MaxWidth = 400.dp
+        // 画面の端から空ける幅
+        val Margin = 20.dp
+        val Padding = 24.dp
+        // 題名、文、中身の間
+        val Gap = 8.dp
+        // 自由に置く中身どうしの間
+        val ContentGap = 12.dp
+        // 下のボタンの上の空き
+        val ActionsSpace = 20.dp
+        val TitleSize = 17.sp
+        // 文の行の高さ(文字の大きさに対する倍率)
+        val LineHeight = 1.7f
+        // エラーの印の丸の大きさ
+        val IconBox = 44.dp
+        val IconSize = 24.dp
+        // エラーの印の丸の濃さ
+        val IconTint = 0.12f
+        // 後ろの画面を暗くする濃さ
+        val ScrimOpacity = 0.35f
+        // 後ろの画面をぼかす強さ(対応した端末だけ)
+        val ScrimBlur = 2.dp
+        val Duration = 150
+        // 開き始めに下へずらす量(Web)
+        val EnterShift = 8.dp
+        // 開き始めの大きさ(Web)
+        val EnterScale = 0.98f
+    }
+
     object Tabs {
         val TrackPadding = 3.dp
         val TrackBorder = 1.dp
@@ -228,6 +269,15 @@ object GlassTokens {
         val EdgeFocusWidth = 1.dp
     }
 
+    object Switch {
+        // オンの土台に主な色を混ぜる割合(オフは field.tint)
+        val OnTint = 0.36f
+    }
+
+    object Modal {
+        val EdgeOpacity = 0.6f
+    }
+
     object Tabs {
         // 枠を通常ボタン(0)と選んだチップ(1)のどちらに寄せるか
         val ThumbEdgeBlend = 0.5f
@@ -255,6 +305,17 @@ object PlainTokens {
     object Edge {
         // メニューの面の枠の太さ(浮く面だけ、背景と分けるために付ける)
         val Width = 1.dp
+    }
+
+    object Field {
+        // 入力欄に主な色を混ぜる割合
+        val Tint = 0.2f
+        val TintFocus = 0.1f
+    }
+
+    object Switch {
+        // オンのスイッチの土台に主な色を混ぜる割合
+        val OnTint = 0.5f
     }
 
     object Tone {

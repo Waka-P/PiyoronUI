@@ -93,6 +93,31 @@
     "easing": {"$type": "cubicBezier", "$value": [0.2, 0.8, 0.2, 1]},
     "fadeEasing": {"$type": "cubicBezier", "$description": "CSS の ease-out", "$value": [0, 0, 0.58, 1]}
   },
+  "switch": {
+    "width": {"$type": "dimension", "$value": 48},
+    "height": {"$type": "dimension", "$value": 28},
+    "thumbScale": {"$type": "number", "$description": "つまみの大きさ(円のボタンに対する倍率。38 → 22)", "$value": 0.579},
+    "padding": {"$type": "dimension", "$description": "つまみのまわりの余白", "$value": 3},
+    "duration": {"$type": "duration", "$description": "つまみが滑り、土台の色が変わる時間", "$value": 320}
+  },
+  "modal": {
+    "maxWidth": {"$type": "dimension", "$value": 400},
+    "margin": {"$type": "dimension", "$description": "画面の端から空ける幅", "$value": 20},
+    "padding": {"$type": "dimension", "$value": 24},
+    "gap": {"$type": "dimension", "$description": "題名、文、中身の間", "$value": 8},
+    "contentGap": {"$type": "dimension", "$description": "自由に置く中身どうしの間", "$value": 12},
+    "actionsSpace": {"$type": "dimension", "$description": "下のボタンの上の空き", "$value": 20},
+    "titleSize": {"$type": "fontSize", "$value": 17},
+    "lineHeight": {"$type": "number", "$description": "文の行の高さ(文字の大きさに対する倍率)", "$value": 1.7},
+    "iconBox": {"$type": "dimension", "$description": "エラーの印の丸の大きさ", "$value": 44},
+    "iconSize": {"$type": "dimension", "$value": 24},
+    "iconTint": {"$type": "number", "$description": "エラーの印の丸の濃さ", "$value": 0.12},
+    "scrimOpacity": {"$type": "number", "$description": "後ろの画面を暗くする濃さ", "$value": 0.35},
+    "scrimBlur": {"$type": "dimension", "$description": "後ろの画面をぼかす強さ(対応した端末だけ)", "$value": 2},
+    "duration": {"$type": "duration", "$value": 150},
+    "enterShift": {"$type": "dimension", "$description": "開き始めに下へずらす量(Web)", "$value": 8},
+    "enterScale": {"$type": "number", "$description": "開き始めの大きさ(Web)", "$value": 0.98}
+  },
   "tabs": {
     "trackPadding": {"$type": "dimension", "$value": 3},
     "trackBorder": {"$type": "dimension", "$value": 1},

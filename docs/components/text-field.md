@@ -11,6 +11,21 @@ PiyoTextField(query, { query = it }, placeholder = "探す", leading = { PiyoIco
 PiyoTextField(memo, { memo = it }, singleLine = false, minHeight = 96.dp)
 ```
 
+```html
+<label class="piyo-field"><input class="piyo-field-input" placeholder="名前"></label>
+<label class="piyo-field piyo-pill">   <!-- 左右が丸い形 -->
+  <span class="piyo-field-side"><svg>...</svg></span>
+  <input class="piyo-field-input" placeholder="探す">
+</label>
+<label class="piyo-field"><textarea class="piyo-field-input" rows="4"></textarea></label>
+```
+
+```jsx
+<PiyoTextField value={name} onValueChange={setName} placeholder="名前" />
+<PiyoTextField shape="pill" leading={<SearchIcon />} placeholder="探す" />
+<PiyoTextField multiline minHeight={96} />
+```
+
 - 値は文字列か `TextFieldValue`(カーソルや選んだ範囲も扱う)
 - 形は `shape` で変えられる(既定は `Piyo.shapes.medium`。検索欄などは `Piyo.shapes.pill` の左右が丸い形)
 - 幅は使う側が決める(横いっぱいなら `Modifier.fillMaxWidth()`、ボタンと並べるなら `Modifier.weight(1f)`)
@@ -48,7 +63,7 @@ PiyoTextField(memo, { memo = it }, singleLine = false, minHeight = 96.dp)
 
 理由: 入力を終えたあと、余白を押してキーボードを閉じるのはスマホでよくある操作で、アプリごとに書かずに済むようにするため。Web は、ブラウザが外を押すとフォーカスを外すので、同じ仕組みは要らない。
 
-## 文字の後ろに描く
+## 文字の後ろに描く(Android だけ)
 
 `PiyoTextField(drawBehindText = { layout -> ... })` で、入力の文字の後ろ(入力欄の面より手前)に描ける。`layout` は文字の配置(`TextLayoutResult`)で、`visualTransformation` で見た目を変えたあとの文字の位置になる。
 

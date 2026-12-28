@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,6 +59,9 @@ import piyoron.components.PiyoChipGroup
 import piyoron.components.PiyoIconButton
 import piyoron.components.PiyoMultiChipGroup
 import piyoron.components.PiyoTabs
+import piyoron.components.PiyoErrorModal
+import piyoron.components.PiyoModal
+import piyoron.components.PiyoSwitch
 import piyoron.core.LocalPiyoTextStyle
 import piyoron.core.Piyo
 import piyoron.core.PiyoPressMotion
@@ -196,6 +201,17 @@ private fun CatalogContent(
             PiyoTabs(listOf("今日", "今週", "今月"), view, { view = it }, Modifier.fillMaxWidth(0.7f))
         }
 
+        Section("トグルボタン") {
+            var notice by rememberSaveable { mutableStateOf(true) }
+            var backup by rememberSaveable { mutableStateOf(false) }
+            SwitchRow("通知", notice) { notice = it }
+            SwitchRow("自動で保存", backup) { backup = it }
+            SwitchRow("無効(オン)", true, enabled = false) {}
+            SwitchRow("無効(オフ)", false, enabled = false) {}
+        }
+
+        Section("モーダル") { ModalDemo() }
+
         Section("メニュー") {
             var last by rememberSaveable { mutableStateOf("まだ選んでいない") }
             var transition by rememberSaveable { mutableStateOf(PiyoMenuTransition.Fade) }
@@ -318,6 +334,41 @@ private fun PressTile(label: String, motion: PiyoPressMotion, onClick: () -> Uni
         contentAlignment = Alignment.Center,
     ) {
         PiyoText(label, color = Color.White, style = LocalPiyoTextStyle.current.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold))
+    }
+}
+
+// 左に名前、右にトグルボタンの1行
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        PiyoText(label, Modifier.weight(1f))
+        PiyoSwitch(checked, onChange, Modifier.semantics { contentDescription = label }, enabled = enabled)
+    }
+}
+
+// 通常、削除の確認、入力、エラーのモーダルを開く
+@Composable
+private fun ModalDemo() {
+    var shown by rememberSaveable { mutableStateOf<String?>(null) }
+    var result by rememberSaveable { mutableStateOf("まだ開いていない") }
+    var name by rememberSaveable { mutableStateOf("") }
+    // 閉じて、押したものを表示する
+    fun close(text: String) {
+        shown = null
+        result = text
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf("確認", "削除", "入力", "エラー", "長い文").forEach { PiyoButton(it, { shown = it }) }
+    }
+    Caption("結果: $result")
+    when (shown) {
+        "確認" -> PiyoModal("変更を保存しますか", { close("キャンセル") }, message = "保存すると、ほかの端末にも反映される。", confirmText = "保存", onConfirm = { close("保存") })
+        "削除" -> PiyoModal("項目を削除しますか", { close("キャンセル") }, message = "削除すると元に戻せない。", confirmText = "削除", onConfirm = { close("削除") }, confirmTone = PiyoTone.Danger)
+        "入力" -> PiyoModal("名前を変える", { close("キャンセル") }, confirmText = "変える", onConfirm = { close("名前: $name") }, confirmEnabled = name.isNotBlank()) {
+            PiyoTextField(name, { name = it }, Modifier.fillMaxWidth(), placeholder = "名前")
+        }
+        "エラー" -> PiyoErrorModal("保存できませんでした", { close("閉じる") }, message = "通信が切れている。接続を確かめてから、もう一度試す。", onRetry = { close("もう一度試す") })
+        "長い文" -> PiyoModal("お知らせ", { close("閉じる") }, message = (1..40).joinToString("\n") { "$it 行目の文" }, confirmText = null, dismissText = "閉じる")
     }
 }
 

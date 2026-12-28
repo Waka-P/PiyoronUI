@@ -7,6 +7,9 @@ import { PiyoGenie } from '../src/genie.js';
 import { setPiyoPress } from '../src/press.js';
 import '../src/card.js';
 import { PiyoTabs } from '../src/tabs.js';
+import { showPiyoError, showPiyoModal } from '../src/modal.js';
+import { piyoAnimateSize } from '../src/resize.js';
+import { piyoLongPress } from '../src/long-press.js';
 import { ICONS, barFraction, cssColor, drawBackdrop, drawBiasSlider, drawHueBar } from './draw.js';
 
 // ---------- 小さな道具 ----------
@@ -416,10 +419,70 @@ function menuSection() {
     h('div', { className: 'column', style: 'gap: 8px; align-items: flex-start' }, home.trigger, search.trigger, other.trigger));
 }
 
+// 入力欄(leading と trailing は左右の印)
+function field(placeholder, { leading, trailing, pill, rows, value, disabled } = {}) {
+  const input = h(rows ? 'textarea' : 'input', { className: 'piyo-field-input', placeholder, 'aria-label': placeholder, rows, disabled });
+  if (value) input.value = value;
+  return h('label', { className: `piyo-field${pill ? ' piyo-pill' : ''}` },
+    leading && h('span', { className: 'piyo-field-side' }, leading), input, trailing && h('span', { className: 'piyo-field-side' }, trailing));
+}
+
+// 入力欄のまとまり
+function fieldSection() {
+  return section('入力欄',
+    caption('1行'), field('名前'),
+    caption('左右に印'), field('探す', { leading: icon('search'), trailing: '円', pill: true }),
+    caption('複数行'), field('メモ', { rows: 4 }),
+    caption('無効'), field('無効の入力欄', { value: '入力できない', disabled: true }));
+}
+
+// 左に名前、右にトグルボタンの1行
+function switchRow(label, { checked, disabled } = {}) {
+  return h('label', { className: 'switch-row' }, label, h('span', { className: 'piyo-switch' },
+    h('input', { type: 'checkbox', role: 'switch', checked, disabled }), h('span', { className: 'piyo-switch-thumb piyo-btn piyo-icon-btn' })));
+}
+
+// トグルボタンのまとまり
+function switchSection() {
+  return section('トグルボタン',
+    switchRow('通知', { checked: true }),
+    switchRow('自動で保存'),
+    switchRow('無効(オン)', { checked: true, disabled: true }),
+    switchRow('無効(オフ)', { disabled: true }));
+}
+
+// モーダルのまとまり
+function modalSection() {
+  const shown = caption('結果: まだ開いていない');
+  // モーダルを開くボタン(押したほうの名前を表示する)
+  const opener = (label, open, yes, no) => button(label, {
+    onclick: async () => {
+      shown.textContent = `結果: ${(await open()) ? yes : no}`;
+    },
+  });
+  return section('モーダル',
+    h('div', { className: 'flow', style: 'column-gap: 12px' },
+      opener('確認', () => showPiyoModal({ title: '変更を保存しますか', message: '保存すると、ほかの端末にも反映される。', confirmText: '保存' }), '保存', 'キャンセル'),
+      opener('削除', () => showPiyoModal({ title: '項目を削除しますか', message: '削除すると元に戻せない。', confirmText: '削除', tone: 'danger' }), '削除', 'キャンセル'),
+      opener('入力', () => showPiyoModal({ title: '名前を変える', content: field('名前'), confirmText: '変える' }), '変える', 'キャンセル'),
+      opener('エラー', () => showPiyoError({ title: '保存できませんでした', message: '通信が切れている。接続を確かめてから、もう一度試す。', retryText: 'もう一度試す' }), 'もう一度試す', '閉じる'),
+      opener('長い文', () => showPiyoModal({ title: 'お知らせ', message: Array.from({ length: 40 }, (_, i) => `${i + 1} 行目の文`).join('\n'), confirmText: '閉じる', dismissText: null }), '閉じる', '閉じる')),
+    shown);
+}
+
 // カードのまとまり
 function cardSection() {
   let opened = 0;
   const shown = caption('押すと縮む。押した回数: 0');
+  const more = caption('中身が増えると、カードの高さがなめらかに変わる');
+  const folding = h('button', {
+    type: 'button',
+    className: 'piyo-card piyo-pressable',
+    onclick: () => (more.isConnected ? more.remove() : folding.append(more)),
+  }, h('span', { className: 'bold' }, '開くカード'), caption('押すと開閉する。長押しも受ける'));
+  cleanups.push(piyoAnimateSize(folding), piyoLongPress(folding, () => {
+    folding.querySelector('.caption').textContent = '長押しした';
+  }));
   return section('カード',
     h('div', { className: 'piyo-card' }, h('span', { className: 'bold' }, 'お知らせ'), caption('中身を縦に並べる面。斜めのグラデーション、薄い枠、線状の影')),
     h('button', {
@@ -429,7 +492,9 @@ function cardSection() {
         opened += 1;
         shown.textContent = `押すと縮む。押した回数: ${opened}`;
       },
-    }, h('span', { className: 'bold' }, '押せるカード'), shown));
+    }, h('span', { className: 'bold' }, '押せるカード'), shown),
+    folding,
+    h('div', { className: 'piyo-card piyo-primary' }, h('span', {}, '請求対象額'), h('span', {}, '¥12,800')));
 }
 
 // 大きく、ゆっくり動く押したときの動き
@@ -585,17 +650,18 @@ function railSection() {
     caption('横向き(orientation = Horizontal)'));
 }
 
-// 動かせる一覧の上に浮かべた、すりガラスのひょうたんのまとまり
+// 動かせる一覧の上に浮かべた、すりガラスのタブとひょうたんのまとまり
 function frostedSection() {
+  const bar = tabs(['すべて', '未読', '既読'], 0, () => {});
   const el = railElement(true);
   let rail = null;
   queueMicrotask(() => {
     rail = new GourdTabRail(el, {});
   });
   cleanups.push(() => rail?.destroy());
-  const items = Array.from({ length: 12 }, (_, i) => h('div', { className: `piyo-card${i % 3 === 1 ? ' frost-accent' : ''}` }, `項目 ${i + 1}`));
-  return section('すりガラスのひょうたん',
-    h('div', { className: 'rail-stage frost-stage' }, backdrop(), h('div', { className: 'frost-list' }, items), h('div', { className: 'frost-rail' }, el)),
+  const items = Array.from({ length: 12 }, (_, i) => h('div', { className: `piyo-card${i % 3 === 1 ? ' piyo-primary' : ''}` }, `項目 ${i + 1}`));
+  return section('すりガラスのタブとひょうたん',
+    h('div', { className: 'rail-stage frost-stage' }, backdrop(), h('div', { className: 'frost-list' }, items), bar, h('div', { className: 'frost-rail' }, el)),
     caption('一覧を動かすと、後ろがぼけて透ける'));
 }
 
@@ -627,7 +693,7 @@ function renderPage() {
   cleanups.forEach((c) => c());
   cleanups = [];
   const sections = state.page === 0
-    ? [buttonSection(), chipSection(), tabsSection(), menuSection(), cardSection(), pressSection()]
+    ? [buttonSection(), chipSection(), fieldSection(), tabsSection(), switchSection(), modalSection(), menuSection(), cardSection(), pressSection()]
     : [railPanelSection(), railSection(), frostedSection(), genieSection()];
   pageBox.replaceChildren(...sections);
 }
