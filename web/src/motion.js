@@ -69,9 +69,15 @@ export function easingFromCss(value) {
   return cubicBezier(a, b, c, d);
 }
 
-// CSS 変数を数値で読む(px と ms は数字だけ)
+// CSS の値を数値にする(px は数字だけ。時間はミリ秒にそろえる。ビルドの圧縮で 380ms が .38s に変わるため)
+export function parseCssNumber(value) {
+  const number = parseFloat(value) || 0;
+  return /^[\d.+-]+s$/i.test(value.trim()) ? number * 1000 : number;
+}
+
+// CSS 変数を数値で読む
 export function cssNumber(name, element = document.documentElement) {
-  return parseFloat(getComputedStyle(element).getPropertyValue(name)) || 0;
+  return parseCssNumber(getComputedStyle(element).getPropertyValue(name));
 }
 
 // CSS 変数をそのまま読む

@@ -1,6 +1,6 @@
 // モーダル(通常とエラー)。土台は dialog 要素で、フォーカスの閉じ込めと Esc はブラウザに任せる
 
-import { reduceMotion } from './motion.js';
+import { cssNumber, reduceMotion } from './motion.js';
 
 // エラーの印(感嘆符)の線
 export const ERROR_ICON = 'M12 5v9M12 18.5v.01';
@@ -80,7 +80,7 @@ export class PiyoModal {
     void this.element.offsetWidth;
     this.element.style.animation = '';
     this.element.setAttribute('data-piyo-closing', '');
-    this.timer = setTimeout(finish, parseFloat(getComputedStyle(this.element).getPropertyValue('--piyo-modal-duration')) || 150);
+    this.timer = setTimeout(finish, cssNumber('--piyo-modal-duration', this.element) || 150);
   }
 
   // 後片付け
