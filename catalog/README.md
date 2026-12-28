@@ -2,6 +2,8 @@
 
 Web 版の部品を、動かしながら見られるカタログ。部品ごとに、動く見本、React と HTML/JS の書き方、指定の一覧を並べている。
 
+公開先: https://piyoron-ui.vercel.app
+
 - 部品は npm の版ではなく、同じリポジトリの `web/` をそのまま読む(`vite.config.js` の alias)。`web/` を直すと、カタログもそのまま変わる
 - 見本のコードは `piyoron-ui/react` などの、使う側と同じ書き方で import している
 - ページは URL の `#/button` のように切り替える(静的な置き場所でもそのまま動く)

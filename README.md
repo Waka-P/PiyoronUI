@@ -2,13 +2,15 @@
 
 Jetpack Compose と Web(CSS、JS、React)で同じ見た目と動きを使える、デザインシステムと UI ライブラリ。
 
+**[カタログを開く](https://piyoron-ui.vercel.app)**: Web 版の部品を動かしながら、書き方と指定の一覧を見られる。
+
 - 見た目のスタイルは「普通(Plain)」(既定)と「ガラス風(Glass)」の2つ。テーマの1行で切り替わる
 - 色はシード色1色から作る。文字のコントラスト(WCAG AA)を自動で満たす
 - 押したときの動き、メニュー、ひょうたん型のタブ、ジニー効果などの動きを含む
 
 | 項目 | 値 |
 |---|---|
-| 最新版 | 0.2.6 |
+| 最新版 | 0.2.7 |
 | Android | minSdk 26、Jetpack Compose(Material は使わない) |
 | Web | CSS 変数、`color-mix`、`scale` / `translate` が使えるブラウザ。React 19 以上(React 版を使うとき) |
 | ライセンス | MIT |
@@ -56,7 +58,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.Waka-P:PiyoronUI:0.2.6")
+    implementation("com.github.Waka-P:PiyoronUI:0.2.7")
 }
 ```
 
@@ -234,7 +236,8 @@ import { PiyoTheme, PiyoButton } from 'piyoron-ui/react';
 | 見本 | 動かし方 |
 |---|---|
 | Android のカタログアプリ(全部品、エフェクト、色の切り替え) | `cd android && ./gradlew :sample:installDebug` |
-| Web のカタログ(素の HTML と React) | `cd web && npm install && npm run dev` で `/demo/index.html`、`/demo/react.html` を開く |
+| [公開中の Web のカタログ](https://piyoron-ui.vercel.app) | ブラウザで開く。中身は [catalog/](catalog/README.md) |
+| Web の動作確認の画面(素の HTML と React) | `cd web && npm install && npm run dev` で `/demo/index.html`、`/demo/react.html` を開く |
 
 ## ドキュメント
 
@@ -253,7 +256,8 @@ import { PiyoTheme, PiyoButton } from 'piyoron-ui/react';
 |---|---|
 | `tokens/` | 見た目の元データ(JSON) |
 | `tools/` | 色の生成、CSS / Kotlin の書き出し、テスト、確認用のプレビュー |
-| `web/` | CSS(`tokens.css` は生成物、`piyoron.css` は部品)、JS と React 版(`src/`)、カタログ(`demo/`) |
+| `web/` | CSS(`tokens.css` は生成物、`piyoron.css` は部品)、JS と React 版(`src/`)、動作確認の画面(`demo/`) |
+| `catalog/` | 公開用の Web のカタログ |
 | `android/piyoron` | Compose ライブラリ(`core`、`components`、`style.plain`、`style.glass`、`effects`、`tokens` のパッケージ) |
 | `android/sample` | カタログアプリ |
 | `docs/` | スタイル、部品、エフェクトの説明 |

@@ -2,6 +2,8 @@
 
 [Piyoron UI](https://github.com/Waka-P/PiyoronUI) の Web 版。Android(Jetpack Compose)版と同じ見た目と動きを、CSS、JS、React で使える。
 
+**[カタログを開く](https://piyoron-ui.vercel.app)**: 部品を動かしながら、書き方と指定の一覧を見られる。
+
 - 見た目のスタイルは「普通(plain)」と「ガラス風(glass)」の2つ
 - 色はシード色1色かプリセット(ocean、mint、rose、violet、amber、gold、bubble)から作る
 - 押したときの動き、メニュー、ひょうたん型のタブ、ジニー効果を含む
