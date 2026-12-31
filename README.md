@@ -6,6 +6,7 @@ Jetpack Compose と Web(CSS、JS、React)で同じ見た目と動きを使える
 
 - 見た目のスタイルは「普通(Plain)」(既定)と「ガラス風(Glass)」の2つ。テーマの1行で切り替わる
 - 色はシード色1色から作る。文字のコントラスト(WCAG AA)を自動で満たす
+- ガラス風の部品は後ろがぼけて透けるすりガラス。透け具合とぼかしの強さは、全体でも部品1つずつでも変えられる
 - 押したときの動き、メニュー、ひょうたん型のタブ、ジニー効果などの動きを含む
 
 | 項目 | 値 |
@@ -24,6 +25,10 @@ Jetpack Compose と Web(CSS、JS、React)で同じ見た目と動きを使える
 色(プリセット7種と、シード色から作った例)
 
 ![プリセットとシード色の配色](docs/images/colors.png)
+
+すりガラス(左が標準、右が塗りを半分の濃さにしたもの)
+
+![すりガラスの塗りの濃さの見比べ](docs/images/frost.png)
 
 ひょうたん型のタブとパネル、メニュー
 
@@ -81,6 +86,7 @@ setContent {
 | `PiyoTheme(preset = PiyoPreset.Mint)` | プリセット: Ocean、Mint、Rose、Violet、Amber、Gold、Bubble |
 | `PiyoTheme(seed = color, shapes = PiyoShapes(cardRoundness = 0.1f))` | カードの丸みを変える |
 | `PiyoTheme(seed = color, style = PiyoStyle.Glass, backdropBlur = 20.dp)` | すりガラスのぼかしの強さを変える(既定 12dp、0 でぼかさない) |
+| `PiyoTheme(seed = color, style = PiyoStyle.Glass, fillOpacity = 0.8f)` | すりガラスの塗りの濃さを変える(0〜1。既定の 1 が元の濃さで、下げるほど透ける) |
 | `PiyoTheme(seed = color, pressMotion = PiyoPressMotion(touchShrink = 3.dp))` | 押したときの動きの既定を変える |
 | `Piyo.colors.primary`、`Piyo.shapes.pill` | テーマの色や形を取り出す |
 
@@ -178,6 +184,9 @@ PiyoBackdropBox(background = { /* 一覧など */ }, Modifier.fillMaxSize()) {
     PiyoButton("追加", onAdd, Modifier.align(Alignment.Center))
 }
 
+// 透け具合とぼかしの強さを、中の部品だけ変える(1つの部品を包んでもよい)
+PiyoGlass(fillOpacity = 0.6f, backdropBlur = 20.dp) { PiyoCard { PiyoText("お知らせ") } }
+
 // 外枠、印、アイコンの色を差し替える
 GourdTabRail(tabs, index, { index = it },
     track = { shape -> Modifier.background(trackColor, shape) },
@@ -226,6 +235,7 @@ import { PiyoTheme, PiyoButton } from 'piyoron-ui/react';
 |---|---|
 | CSS だけ | `.piyo-btn`、`.piyo-chip`、`.piyo-tabs`、`.piyo-switch`、`.piyo-field`、`.piyo-card` |
 | 押したときの動き | 任意の要素に `.piyo-pressable`。量と速さは `--piyo-press-*` で変える |
+| すりガラスの具合 | 任意の要素に `--piyo-glass-fill-opacity`(塗りの濃さ、0〜1)と `--piyo-glass-backdrop-blur`(ぼかし)。React は `<PiyoTheme fillOpacity={0.8} backdropBlur={20}>` か `style={piyoGlassStyle({ fillOpacity: 0.6 })}` |
 | JS | モーダル(`await showPiyoModal({ title })`、`showPiyoError`)、メニュー、ひょうたん、ひょうたんとパネル、ジニー(`import { PiyoMenu } from 'piyoron-ui'`) |
 | React | `import { PiyoButton, PiyoMenu } from 'piyoron-ui/react'` |
 

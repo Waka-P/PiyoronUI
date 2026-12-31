@@ -171,6 +171,8 @@ new PiyoMenu(downloadButton, downloadMenu, { group });`,
           ['side', "'bottom' | 'top' | 'right' | 'left'", "'bottom'", '開く側'],
           ['align', "'start-corner' | 'start-edge' | 'center' | 'end-edge' | 'end-corner' | -1〜1", "'end-corner'", 'ボタンに対する位置'],
           ['minWidth', 'number(px)', '', '中身の最小の幅'],
+          ['fillOpacity', 'number(0〜1)', 'テーマの値', '面の塗りの濃さ'],
+          ['backdropBlur', 'number(px)', '8', '面の後ろのぼかしの強さ。0 でぼかさない'],
           ['onOpenChange', '(open) => void', '', '開いた・閉じたとき'],
         ]}
       />
@@ -253,7 +255,7 @@ new GourdTabRail(railElement, { selected: 0, bouncy: true, onSelect: (i) => {} }
 
       <Demo
         title="すりガラスで浮かべる"
-        note="ガラスのスタイルでは、後ろがぼけて透ける。一覧を動かしてみて。ぼかしの強さは「すりガラス」のページで変えられる。"
+        note="ガラスのスタイルでは、後ろがぼけて透ける。一覧を動かしてみて。透け具合とぼかしの強さは「すりガラス」のページで変えられる。"
         stage
         className="frost-stage"
         code={{

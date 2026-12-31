@@ -1,4 +1,4 @@
-// カタログ全体の見た目の設定(スタイル、色、動き、ぼかし)。ページから読んで変えられる
+// カタログ全体の見た目の設定(スタイル、色、動き、すりガラスの具合)。ページから読んで変えられる
 
 import { createContext, useContext } from 'react';
 import { piyoPresets } from 'piyoron-ui/react';
@@ -7,7 +7,7 @@ import { piyoPresets } from 'piyoron-ui/react';
 export const PRESETS = piyoPresets.map((p) => ({ value: p, label: p[0].toUpperCase() + p.slice(1) }));
 
 // 設定の初期値
-export const DEFAULT_SETTINGS = { style: 'glass', palette: 'ocean', hue: 330, reduceMotion: false, backdropBlur: 12 };
+export const DEFAULT_SETTINGS = { style: 'glass', palette: 'ocean', hue: 330, reduceMotion: false, fillOpacity: 1, backdropBlur: 12 };
 
 // 保存先の名前
 const KEY = 'piyoron-catalog-settings';

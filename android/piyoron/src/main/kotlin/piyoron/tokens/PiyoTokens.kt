@@ -226,6 +226,11 @@ object GlassTokens {
         val Width = 1.dp
     }
 
+    object Fill {
+        // 塗りの濃さに掛ける割合(1 が元の濃さ、0 で塗らない)
+        val Opacity = 1f
+    }
+
     object Ring {
         val Width = 1.dp
         val Blur = 1.dp

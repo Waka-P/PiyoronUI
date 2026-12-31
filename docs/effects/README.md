@@ -67,12 +67,18 @@ Glass の部品は、どれも後ろをぼかす。ひょうたん単体とタ�
 
 - ひょうたんとタブは `piyoBackdropSource` の外に重ねる(中に置くと自分自身を写してしまう)
 - 背景の色も `piyoBackdropSource` の中で塗る(塗らない所はぼかしが透明になる)
-- ぼかしの強さは変えられる(既定 12、0 でぼかさない)。メニューは別の指定(`backdropBlur` / `--piyo-menu-blur`)
+- 塗りの濃さ(`fillOpacity`。0〜1、既定 1)とぼかしの強さ(既定 12、0 でぼかさない)は変えられる。濃さは、部品ごとの元の塗りに掛ける割合
 
   | 範囲 | Android | Web |
   |---|---|---|
-  | 全体 | `PiyoTheme(backdropBlur = 20.dp)` | React は `<PiyoTheme backdropBlur={20}>`、CSS はテーマの要素に `--piyo-glass-backdrop-blur: 20px` |
-  | 一部 | `PiyoBackdropBox(blur = 20.dp)` | その要素に `--piyo-glass-backdrop-blur: 20px` |
+  | 全体 | `PiyoTheme(fillOpacity = 0.8f, backdropBlur = 20.dp)` | React は `<PiyoTheme fillOpacity={0.8} backdropBlur={20}>`、CSS はテーマの要素に `--piyo-glass-fill-opacity: 0.8; --piyo-glass-backdrop-blur: 20px` |
+  | 一部、1つ | `PiyoGlass(fillOpacity = 0.8f, backdropBlur = 20.dp) { 部品 }`、`PiyoBackdropBox(fillOpacity = 0.8f, blur = 20.dp)` | その要素に同じ変数。React は `style={piyoGlassStyle({ fillOpacity: 0.8 })}`、JS は `setPiyoGlass(el, { ... })` |
+  | メニュー | `PiyoMenu(fillOpacity = 0.8f, backdropBlur = 16.dp)` | React は `<PiyoMenu fillOpacity={0.8} backdropBlur={16}>`、CSS は `.piyo-menu` に `--piyo-glass-fill-opacity` と `--piyo-menu-blur` |
+
+- 濃さが効くのは、ボタン、選ぶボタン、タブとひょうたんの土台、カード、入力欄、トグルボタンの土台、パネルとジニーの面、メニュー。つまみとモーダルは変えない
+- メニューの濃さは、省くとテーマ(Android は開いた所)の値になる。ぼかしは別の既定(8)
+- Android で後ろをぼかせない所(囲んでいない、Android 11 以下)でも、濃さは効く。後ろがそのまま透けるので、薄くしすぎない
+- 文字の色は変わらない。薄くすると後ろの色によっては読みにくいので、白い文字の塗りは 0.8 くらいまでにする
 
 - 鮮やかさを上げる(1.4 倍)のはひょうたんとタブだけ
 - 重ねてぼかさないもの: つまみ(タブ、ひょうたん、トグルボタン。下がもう一様な土台)、モーダル(透けない)、Android のカードやパネルの中の部品(面がもうぼかしている)

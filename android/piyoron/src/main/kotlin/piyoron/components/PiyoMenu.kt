@@ -85,6 +85,7 @@ import piyoron.core.LocalPiyoReduceMotion
 import piyoron.core.LocalPiyoTextStyle
 import piyoron.core.OverlayEntry
 import piyoron.core.Piyo
+import piyoron.core.PiyoGlass
 import piyoron.core.PiyoIcon
 import piyoron.core.PiyoOverlay
 import piyoron.core.PiyoText
@@ -97,6 +98,7 @@ import piyoron.core.rememberDragSelectState
 import piyoron.core.disabledAlpha
 import piyoron.core.lerp
 import piyoron.core.piyoSurface
+import piyoron.tokens.GlassTokens
 import piyoron.core.rememberPiyoState
 import piyoron.tokens.PiyoTokens
 import kotlin.math.abs
@@ -274,6 +276,7 @@ internal class MenuEntry {
     var surface by mutableStateOf<SurfaceRole?>(SurfaceRole.Menu)
     var color by mutableStateOf<Color?>(null)
     var backdropBlur by mutableStateOf(PiyoTokens.Menu.BackdropBlur)
+    var fillOpacity by mutableStateOf(GlassTokens.Fill.Opacity)
     var cornerRadius by mutableStateOf(PiyoTokens.Menu.Radius)
     var contentPadding by mutableStateOf(PaddingValues(PiyoTokens.Menu.Padding))
     var minWidth by mutableStateOf(PiyoTokens.Menu.MinWidth)
@@ -489,6 +492,7 @@ fun PiyoMenuGroup(
 // アイコンのボタンと、押すと開くメニュー。PiyoMenuGroup の中に並べると、開いている間にほかのボタンへ滑って移る
 // 中身は自由に置ける(PiyoMenuItem を使わなくてもよい。閉じるときは close())。surface を null にすると面も描かない
 // color は面の塗りの色(省くとスタイルの色)、backdropBlur は面の下に敷く、後ろの画面のぼかしの強さ(0 でぼかさない)
+// fillOpacity は面の塗りの濃さ(0〜1。省くとテーマの値。color を渡したときは効かない)
 @Composable
 fun PiyoMenu(
     icon: ImageVector,
@@ -501,6 +505,7 @@ fun PiyoMenu(
     surface: SurfaceRole? = SurfaceRole.Menu,
     color: Color? = null,
     backdropBlur: Dp = PiyoMenuDefaults.BackdropBlur,
+    fillOpacity: Float = Piyo.fillOpacity,
     cornerRadius: Dp = PiyoMenuDefaults.CornerRadius,
     contentPadding: PaddingValues = PiyoMenuDefaults.ContentPadding,
     minWidth: Dp = PiyoMenuDefaults.MinWidth,
@@ -520,6 +525,7 @@ fun PiyoMenu(
         entry.surface = surface
         entry.color = color
         entry.backdropBlur = backdropBlur
+        entry.fillOpacity = fillOpacity
         entry.cornerRadius = cornerRadius
         entry.contentPadding = contentPadding
         entry.minWidth = minWidth
@@ -648,7 +654,7 @@ private fun MenuPanel(entry: MenuEntry, group: MenuGroup, overlay: PiyoOverlay) 
                 }
                 .withoutNotch(notch),
         ) {
-            entry.surface?.let { role -> MenuSurface(entry, role, genie, target, notch, overlay) }
+            entry.surface?.let { role -> PiyoGlass(fillOpacity = entry.fillOpacity) { MenuSurface(entry, role, genie, target, notch, overlay) } }
             Column(
                 modifier = Modifier
                     .then(if (genie) Modifier.genie({ entry.genieProgress() }, target, entry.cornerRadius) else Modifier)

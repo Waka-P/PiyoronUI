@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Size
@@ -56,6 +57,7 @@ private data class GrowingCorner(private val roundness: Float, private val growt
 internal val LocalPiyoColors = staticCompositionLocalOf { piyoColorRoles(PiyoPreset.Ocean.seed) }
 internal val LocalPiyoShapes = staticCompositionLocalOf { PiyoShapes() }
 internal val LocalPiyoBackdropBlur = staticCompositionLocalOf { GlassTokens.Backdrop.Blur }
+internal val LocalPiyoFillOpacity = compositionLocalOf { GlassTokens.Fill.Opacity }
 internal val LocalPiyoStyle = staticCompositionLocalOf<PiyoStyle> { PiyoStyle.Plain }
 
 // 現在のテーマの取り出し口
@@ -78,9 +80,14 @@ object Piyo {
     // すりガラスのぼかしの強さ
     val backdropBlur: Dp
         @Composable @ReadOnlyComposable get() = LocalPiyoBackdropBlur.current
+
+    // すりガラスの塗りの濃さ(1 が元の濃さ)
+    val fillOpacity: Float
+        @Composable @ReadOnlyComposable get() = LocalPiyoFillOpacity.current
 }
 
 // シード色からテーマを作る。style の既定は Plain(ガラスは PiyoStyle.Glass)。reduceMotion の既定は端末の「アニメーションを削除」。backdropBlur はすりガラスのぼかしの強さ(0 でぼかさない)
+// fillOpacity はすりガラスの塗りの濃さ(0〜1。1 が元の濃さ)
 @Composable
 fun PiyoTheme(
     seed: Color = PiyoPreset.Ocean.seed,
@@ -89,10 +96,11 @@ fun PiyoTheme(
     reduceMotion: Boolean = systemReduceMotion(),
     pressMotion: PiyoPressMotion = PiyoPressMotion.Default,
     backdropBlur: Dp = GlassTokens.Backdrop.Blur,
+    fillOpacity: Float = GlassTokens.Fill.Opacity,
     content: @Composable () -> Unit,
 ) {
     val colors = remember(seed) { piyoColorRoles(seed) }
-    PiyoTheme(colors = colors, style = style, shapes = shapes, reduceMotion = reduceMotion, pressMotion = pressMotion, backdropBlur = backdropBlur, content = content)
+    PiyoTheme(colors = colors, style = style, shapes = shapes, reduceMotion = reduceMotion, pressMotion = pressMotion, backdropBlur = backdropBlur, fillOpacity = fillOpacity, content = content)
 }
 
 // プリセットからテーマを作る
@@ -104,10 +112,11 @@ fun PiyoTheme(
     reduceMotion: Boolean = systemReduceMotion(),
     pressMotion: PiyoPressMotion = PiyoPressMotion.Default,
     backdropBlur: Dp = GlassTokens.Backdrop.Blur,
+    fillOpacity: Float = GlassTokens.Fill.Opacity,
     content: @Composable () -> Unit,
 ) {
     val colors = remember(preset) { preset.roles() }
-    PiyoTheme(colors = colors, style = style, shapes = shapes, reduceMotion = reduceMotion, pressMotion = pressMotion, backdropBlur = backdropBlur, content = content)
+    PiyoTheme(colors = colors, style = style, shapes = shapes, reduceMotion = reduceMotion, pressMotion = pressMotion, backdropBlur = backdropBlur, fillOpacity = fillOpacity, content = content)
 }
 
 // 作った色の組からテーマを作る
@@ -119,16 +128,29 @@ fun PiyoTheme(
     reduceMotion: Boolean = systemReduceMotion(),
     pressMotion: PiyoPressMotion = PiyoPressMotion.Default,
     backdropBlur: Dp = GlassTokens.Backdrop.Blur,
+    fillOpacity: Float = GlassTokens.Fill.Opacity,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
         LocalPiyoReduceMotion provides reduceMotion,
         LocalPiyoPressMotion provides pressMotion,
         LocalPiyoBackdropBlur provides backdropBlur,
+        LocalPiyoFillOpacity provides fillOpacity,
         LocalPiyoColors provides colors,
         LocalPiyoShapes provides shapes,
         LocalPiyoStyle provides style,
         LocalPiyoContentColor provides colors.contentDefault,
         LocalPiyoTextStyle provides TextStyle(fontSize = PiyoTokens.Text.Size, fontWeight = PiyoTokens.Text.Weight),
     ) { PiyoOverlayHost(content) }
+}
+
+// 中の部品だけ、すりガラスの具合を変える(1つの部品を包んでもよい)。省いた値は外側のまま
+// fillOpacity は塗りの濃さ(0〜1。1 が元の濃さ)、backdropBlur は後ろのぼかしの強さ(0 でぼかさない)
+@Composable
+fun PiyoGlass(
+    fillOpacity: Float = Piyo.fillOpacity,
+    backdropBlur: Dp = Piyo.backdropBlur,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalPiyoFillOpacity provides fillOpacity, LocalPiyoBackdropBlur provides backdropBlur, content = content)
 }

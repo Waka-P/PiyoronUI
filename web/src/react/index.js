@@ -5,3 +5,4 @@ export { PiyoMenu, PiyoMenuGroup, PiyoMenuItem, PiyoMenuDivider, usePiyoMenu, Pi
 export { PiyoModal, PiyoErrorModal } from './modal.jsx';
 export { setPiyoSeed, setPiyoPreset, piyoPresets, seedFromHue } from '../theme.js';
 export { piyoPressStyle } from '../press.js';
+export { piyoGlassStyle } from '../glass.js';

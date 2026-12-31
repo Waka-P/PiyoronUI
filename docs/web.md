@@ -23,7 +23,7 @@ npm install piyoron-ui
 | `web/piyoron.css` | 部品の CSS(土台 + スタイルごとのレシピ) |
 | `web/src/` | JS(色、メニュー、ひょうたん、形と動きの計算) |
 | `web/src/react/` | React 版 |
-| `web/demo/` | カタログ(`index.html` は素の HTML、`react.html` は React。どちらも Android のサンプルと同じ構成)。`readme.html` は README の画像(`docs/images/`)を撮る場面で、`?scene=styles`、`colors`、`effects` で切り替える |
+| `web/demo/` | カタログ(`index.html` は素の HTML、`react.html` は React。どちらも Android のサンプルと同じ構成)。`readme.html` は README の画像(`docs/images/`)を撮る場面で、`?scene=styles`、`colors`、`frost`、`effects` で切り替える |
 | `web/test/` | 形と置き場所の計算のテスト |
 
 ## 使い方(CSS)
@@ -85,11 +85,23 @@ npm install piyoron-ui
 
 | 変数 | 意味 |
 |---|---|
-| `--piyo-s-fill` | 塗り |
+| `--piyo-s-fill` | 塗り。直接書いた色には、濃さ(`--piyo-glass-fill-opacity`)は掛からない |
 | `--piyo-s-shadow` | 外の影(box-shadow) |
 | `--piyo-s-backdrop` | 後ろのぼかし(強さは `--piyo-glass-backdrop-blur` で変える。既定 12px。`none` でぼかさない) |
 | `--piyo-s-edge` / `--piyo-s-edge-opacity` | 枠(スイープのグラデーション)と濃さ |
 | `--piyo-s-ring-color` / `-width` / `-blur` / `-x` / `-y` | 線状の影 |
+
+すりガラスの具合は、次の2つで変える。要素に付けるとその要素と中の部品、テーマの要素に付けると全体が変わる。
+
+| 変数 | 既定 | 意味 |
+|---|---|---|
+| `--piyo-glass-fill-opacity` | 1 | 塗りの濃さ(0〜1)。部品ごとの元の塗りに掛ける |
+| `--piyo-glass-backdrop-blur` | 12px | 後ろのぼかしの強さ |
+
+- JS は `setPiyoGlass(el, { fillOpacity, backdropBlur })`、変数の組だけなら `piyoGlassStyle({ ... })`(React の `style` に渡せる)
+- 枠、影、文字の濃さは変わらない。モーダル、つまみも変わらない
+- 塗りの色は部品の側で組み立てる(テーマの側で組み立てると、部品1つだけ濃さを変えられない)。塗りの色を変えるときは、テーマの `--piyo-glass-card-fill` などではなく、部品に `--piyo-s-fill` を書く
+- 薄くすると、後ろの色によっては文字が読みにくい。白い文字の塗りボタンや塗りカードは 0.8 くらいまでにする
 
 枠は `::before` に透明な `border`(1px)を付け、枠線の範囲だけに切り抜いて描く。線状の影は `::after` をずらしてぼかす。
 
@@ -122,6 +134,7 @@ genie.setOpen(false);              // ボタンに吸い込まれる
 | `dragSelect` | 入れ物の要素 | `items`(項目の要素の並びを返す関数)、`onPreview`、`onCommit`、`onCancel`。長押ししたまま動かして選ぶ仕組みを、ほかの部品に付ける |
 | `showPiyoModal` / `showPiyoError` | なし(作って出し、閉じたら消す) | `title`、`message`、`content`(要素)、ボタンの文字。決めたら true になる Promise を返す([modal.md](components/modal.md)) |
 | `PiyoModal` | 自分で書いた `dialog.piyo-modal` | `onDismiss`、`dismissible`。`open()`、`close()` |
+| `setPiyoGlass` | 任意の要素 | `fillOpacity`、`backdropBlur`。その要素と中の部品の、すりガラスの具合を変える |
 | `piyoAnimateSize` | 中身で高さが変わる要素 | なし。止める関数を返す |
 | `piyoLongPress` | 押せる要素 | 長押しで呼ぶ関数。止める関数を返す |
 | `PiyoMenu` | ボタンと `.piyo-menu`(中身は自由) | `transition`(`fade` 既定、`scale`、`genie`、`none`)、`side`(`bottom`、`top`、`right`、`left`)、`align`(下の表か -1〜1 の数) |
@@ -177,13 +190,13 @@ import { PiyoTheme, PiyoButton, PiyoChipGroup, PiyoChipItem, PiyoTabs, PiyoMenu,
 
 | 部品 | 中で使うもの |
 |---|---|
-| `PiyoTheme` | `preset` か `seed`(シード色)、`reduceMotion`、`backdropBlur`(すりガラスのぼかしの強さ。px)。メニューはこの中に出す |
+| `PiyoTheme` | `preset` か `seed`(シード色)、`reduceMotion`、`fillOpacity`(すりガラスの塗りの濃さ。0〜1)、`backdropBlur`(ぼかしの強さ。px)。メニューはこの中に出す |
 | `PiyoButton` / `PiyoCard` / `PiyoChip` | ふつうの `button` / `div`。円のボタンは `size`、`iconSize` |
 | `PiyoChipGroup` / `PiyoChipItem` | Radix の ToggleGroup(矢印キーで移れる) |
 | `PiyoTabs` / `PiyoTabPanel` | Radix の Tabs。`disabled` で全体を無効にする |
 | `PiyoSwitch` / `PiyoTextField` | ふつうの `input` / `textarea`。`className` と `style` は、外側の面に付く |
 | `PiyoModal` / `PiyoErrorModal` | JS 版のモーダル。`open` と `onDismiss` で開閉する。テーマの中に出す |
-| `PiyoMenu` / `PiyoMenuGroup` / `PiyoMenuItem` / `PiyoMenuDivider` / `usePiyoMenu` | JS 版のメニュー。ボタンは `trigger` か `icon` と `label`。中身から閉じるときは `usePiyoMenu().close()` |
+| `PiyoMenu` / `PiyoMenuGroup` / `PiyoMenuItem` / `PiyoMenuDivider` / `usePiyoMenu` | JS 版のメニュー。ボタンは `trigger` か `icon` と `label`。面だけの具合は `fillOpacity` と `backdropBlur`(既定 8)。中身から閉じるときは `usePiyoMenu().close()` |
 | `PiyoGourdTabs` / `PiyoGourdPanel` | JS 版のひょうたん。`value`(と `open`)を渡さなければ中で持つ(`defaultValue`、`defaultOpen`) |
 | `PiyoGenie` | JS 版のジニー。`anchor` は吸い込まれる先(要素か ref) |
 
@@ -202,7 +215,7 @@ React 版を使うときは、`react`、`react-dom`、`@radix-ui/react-tabs`、`
 | 層 | 中身 | マスク |
 |---|---|---|
 | 外の影 | `filter: drop-shadow()` | 形の外だけ(影のもとは縁を少し削り、輪郭に黒が漏れないようにする) |
-| 塗り | `--piyo-s-fill`、後ろのぼかし(メニュー) | 形の中(くり抜きを除く) |
+| 塗り | `--piyo-s-fill`、後ろのぼかし | 形の中(くり抜きを除く) |
 | 線状の影 | `--piyo-s-ring-color` をマスクで線にしてから、ずらしてぼかす | 輪郭の真ん中の線(Android 版と同じ) |
 | 枠 | `--piyo-s-edge` | 形の内側の線(Android 版と同じ。くり抜きの縁にも引く) |
 

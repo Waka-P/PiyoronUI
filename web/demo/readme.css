@@ -17,3 +17,15 @@
 
 /* ひょうたんとパネルの高さ */
 .shot-pane > .rail-stage { height: 340px; }
+
+/* すりガラスの見比べ(後ろの一覧と、上に浮かべる部品) */
+.shot-pane > .shot-frost { position: relative; align-self: stretch; height: 330px; overflow: hidden; }
+
+/* 後ろの一覧 */
+.shot-frost-back { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* 後ろのカード */
+.shot-frost-back > .piyo-card { flex: 1; }
+
+/* 上に浮かべる部品 */
+.shot-frost-front { position: absolute; top: 34px; right: 20px; left: 20px; display: flex; flex-direction: column; gap: 16px; }

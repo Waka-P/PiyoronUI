@@ -393,6 +393,7 @@
 /* Glass */
 :root, [data-piyoron-style="glass"], [data-piyoron-palette] {
   --piyo-glass-edge-width: 1px;
+  --piyo-glass-fill-opacity: 1;
   --piyo-glass-fill-hover-top: color-mix(in srgb, var(--piyo-color-surface) 82%, transparent);
   --piyo-glass-fill-hover-bottom: color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 9%, var(--piyo-color-surface)) 66%, transparent);
   --piyo-glass-shadow-idle: inset 0px 0px 6px 0px var(--piyo-color-inner-glow), inset 4px 4px 8px -5px var(--piyo-color-inner-highlight);
@@ -468,10 +469,33 @@
   --piyo-glass-card-backdrop-blur: 14px;
   --piyo-glass-card-backdrop-saturate: 1.5;
   --piyo-glass-edge: conic-gradient(from 0deg, var(--piyo-color-edge-0) 0deg, var(--piyo-color-edge-1) 35deg, var(--piyo-color-edge-2) 70deg, var(--piyo-color-edge-3) 100deg, var(--piyo-color-edge-4) 125deg, var(--piyo-color-edge-5) 150deg, var(--piyo-color-edge-6) 175deg, var(--piyo-color-edge-7) 200deg, var(--piyo-color-edge-8) 230deg, var(--piyo-color-edge-9) 260deg, var(--piyo-color-edge-10) 290deg, var(--piyo-color-edge-11) 315deg, var(--piyo-color-edge-12) 340deg, var(--piyo-color-edge-0) 360deg);
-  --piyo-glass-field-sheen: none;
+  --piyo-glass-frost-fill-angle: 180deg;
+  --piyo-glass-frost-fill-0: color-mix(in srgb, var(--piyo-color-surface) 70%, transparent);
+  --piyo-glass-frost-fill-1: color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 5%, var(--piyo-color-surface)) 65%, transparent);
+  --piyo-glass-card-fill-angle: 160deg;
+  --piyo-glass-card-fill-0: color-mix(in srgb, var(--piyo-color-surface) 96%, transparent);
+  --piyo-glass-card-fill-1: color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 5%, var(--piyo-color-surface)) 90%, transparent);
+  --piyo-glass-tone-at-1: 100%;
+  --piyo-glass-tone-at-2: 100%;
+  --piyo-glass-tone-at-3: 100%;
+  --piyo-glass-tone-primary-fill-0: var(--piyo-glass-tone-primary-fill);
+  --piyo-glass-tone-primary-fill-1: var(--piyo-glass-tone-primary-fill);
+  --piyo-glass-tone-primary-fill-2: var(--piyo-glass-tone-primary-fill);
+  --piyo-glass-tone-primary-fill-3: var(--piyo-glass-tone-primary-fill);
+  --piyo-glass-tone-primary-fill-hover-0: var(--piyo-glass-tone-primary-fill-hover);
+  --piyo-glass-tone-primary-fill-hover-1: var(--piyo-glass-tone-primary-fill-hover);
+  --piyo-glass-tone-primary-fill-hover-2: var(--piyo-glass-tone-primary-fill-hover);
+  --piyo-glass-tone-primary-fill-hover-3: var(--piyo-glass-tone-primary-fill-hover);
+  --piyo-glass-card-primary-fill-0: var(--piyo-color-primary);
+  --piyo-glass-card-primary-fill-1: var(--piyo-color-primary-strong);
+  --piyo-glass-card-primary-fill-2: var(--piyo-color-primary-strong);
+  --piyo-glass-card-primary-fill-3: var(--piyo-color-primary-strong);
+  --piyo-glass-switch-on-fill-0: transparent;
+  --piyo-glass-switch-on-fill-1: transparent;
+  --piyo-glass-switch-on-fill-2: transparent;
+  --piyo-glass-switch-on-fill-3: transparent;
   --piyo-glass-field-base-ratio: 1;
   --piyo-glass-field-sheen-ratio: 0;
-  --piyo-glass-switch-on-fill: none;
   --piyo-glass-tabs-thumb-edge: conic-gradient(from 0deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 55%, var(--piyo-color-surface)) 50%, transparent) 0deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 85%, var(--piyo-color-surface)) 50%, transparent) 90deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 100%, var(--piyo-color-surface)) 50%, transparent) 160deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 60%, var(--piyo-color-surface)) 50%, transparent) 240deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 30%, var(--piyo-color-surface)) 50%, transparent) 312deg, color-mix(in srgb, color-mix(in srgb, var(--piyo-color-primary) 55%, var(--piyo-color-surface)) 50%, transparent) 360deg), var(--piyo-glass-edge);
 }
 
@@ -479,7 +503,6 @@
 [data-piyoron-palette="bubble"] {
   --piyo-glass-tone-edge-primary: var(--piyo-glass-edge);
   --piyo-glass-tabs-thumb-edge: var(--piyo-glass-edge);
-  --piyo-glass-field-sheen: linear-gradient(120deg, var(--piyo-color-edge-0), var(--piyo-color-edge-1), var(--piyo-color-edge-2), var(--piyo-color-edge-3), var(--piyo-color-edge-4), var(--piyo-color-edge-5), var(--piyo-color-edge-6), var(--piyo-color-edge-7), var(--piyo-color-edge-8), var(--piyo-color-edge-9), var(--piyo-color-edge-10), var(--piyo-color-edge-11), var(--piyo-color-edge-12), var(--piyo-color-edge-0));
   --piyo-glass-field-base-ratio: 0.5;
   --piyo-glass-field-sheen-ratio: 1.2;
   --piyo-plain-field-color: var(--piyo-color-edge-7);
@@ -493,6 +516,24 @@
   --piyo-glass-tone-primary-fill: linear-gradient(120deg, #C797CF 0%, #BF99D6 22%, #5FB9D6 67%, #73BBAE 100%);
   --piyo-glass-tone-primary-fill-hover: linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.1)), linear-gradient(120deg, #C797CF 0%, #BF99D6 22%, #5FB9D6 67%, #73BBAE 100%);
   --piyo-glass-card-primary-fill: linear-gradient(120deg, #C797CF 0%, #BF99D6 22%, #5FB9D6 67%, #73BBAE 100%);
-  --piyo-glass-switch-on-fill: linear-gradient(120deg, #DDA2E6 0%, #CFA3EE 22%, #62C9EA 67%, #74D0BF 100%);
+  --piyo-glass-tone-at-1: 22%;
+  --piyo-glass-tone-at-2: 67%;
+  --piyo-glass-tone-at-3: 100%;
+  --piyo-glass-tone-primary-fill-0: #C797CF;
+  --piyo-glass-tone-primary-fill-1: #BF99D6;
+  --piyo-glass-tone-primary-fill-2: #5FB9D6;
+  --piyo-glass-tone-primary-fill-3: #73BBAE;
+  --piyo-glass-tone-primary-fill-hover-0: color-mix(in srgb, black 10%, #C797CF);
+  --piyo-glass-tone-primary-fill-hover-1: color-mix(in srgb, black 10%, #BF99D6);
+  --piyo-glass-tone-primary-fill-hover-2: color-mix(in srgb, black 10%, #5FB9D6);
+  --piyo-glass-tone-primary-fill-hover-3: color-mix(in srgb, black 10%, #73BBAE);
+  --piyo-glass-card-primary-fill-0: #C797CF;
+  --piyo-glass-card-primary-fill-1: #BF99D6;
+  --piyo-glass-card-primary-fill-2: #5FB9D6;
+  --piyo-glass-card-primary-fill-3: #73BBAE;
+  --piyo-glass-switch-on-fill-0: #DDA2E6;
+  --piyo-glass-switch-on-fill-1: #CFA3EE;
+  --piyo-glass-switch-on-fill-2: #62C9EA;
+  --piyo-glass-switch-on-fill-3: #74D0BF;
   --piyo-glass-switch-on-tint: var(--piyo-glass-field-tint);
 }

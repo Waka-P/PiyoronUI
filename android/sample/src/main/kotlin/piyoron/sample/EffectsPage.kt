@@ -144,6 +144,9 @@ private fun FrostedRail() {
     var blur by rememberSaveable { mutableIntStateOf(12) }
     Caption("ぼかしの強さ(blur)")
     PiyoChipGroup(listOf(0, 4, 12, 24), blur, { blur = it }, label = { "$it" })
+    var opacity by rememberSaveable { mutableIntStateOf(100) }
+    Caption("塗りの濃さ(fillOpacity)")
+    PiyoChipGroup(listOf(100, 80, 50, 20), opacity, { opacity = it }, label = { "$it%" })
     PiyoBackdropBox(
         background = {
             Backdrop()
@@ -158,6 +161,7 @@ private fun FrostedRail() {
         },
         modifier = Modifier.fillMaxWidth().height(420.dp).clip(RoundedCornerShape(16.dp)),
         blur = blur.dp,
+        fillOpacity = opacity / 100f,
     ) {
         Column(Modifier.align(Alignment.Center).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {

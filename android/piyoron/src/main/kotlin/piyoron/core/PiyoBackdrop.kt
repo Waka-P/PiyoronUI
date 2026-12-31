@@ -55,18 +55,19 @@ fun rememberPiyoBackdrop(): PiyoBackdrop {
 internal val LocalPiyoBackdrop = staticCompositionLocalOf<PiyoBackdrop?> { null }
 
 // background の上に content を重ねる入れ物。content の中の Glass の部品は、すべて後ろをぼかしたすりガラスになる(Android 12 以上)
-// blur はぼかしの強さ(0 でぼかさない。省くとテーマの値)
+// blur はぼかしの強さ(0 でぼかさない)、fillOpacity は塗りの濃さ(0〜1)。省くとテーマの値
 @Composable
 fun PiyoBackdropBox(
     background: @Composable BoxScope.() -> Unit,
     modifier: Modifier = Modifier,
     blur: Dp = Piyo.backdropBlur,
+    fillOpacity: Float = Piyo.fillOpacity,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val backdrop = rememberPiyoBackdrop()
     Box(modifier) {
         Box(Modifier.matchParentSize().piyoBackdropSource(backdrop), content = background)
-        CompositionLocalProvider(LocalPiyoBackdrop provides backdrop, LocalPiyoBackdropBlur provides blur) { content() }
+        CompositionLocalProvider(LocalPiyoBackdrop provides backdrop, LocalPiyoBackdropBlur provides blur, LocalPiyoFillOpacity provides fillOpacity) { content() }
     }
 }
 

@@ -4,6 +4,7 @@
       "width": { "$type": "dimension", "$value": 1 }
     },
     "fill": {
+      "opacity": { "$type": "number", "$description": "塗りの濃さに掛ける割合(1 が元の濃さ、0 で塗らない)", "$value": 1 },
       "hoverTop": { "$type": "color", "$value": { "from": "{color.surface}", "alpha": 0.82 } },
       "hoverBottom": { "$type": "color", "$value": { "mix": ["{color.primary}", "{color.surface}", 0.09], "alpha": 0.66 } }
     },

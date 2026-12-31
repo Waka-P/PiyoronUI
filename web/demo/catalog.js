@@ -5,6 +5,7 @@ import { PiyoMenu, PiyoMenuGroup, PiyoMenuAlignment } from '../src/menu.js';
 import { GourdRailPanel, GourdTabRail } from '../src/gourd.js';
 import { PiyoGenie } from '../src/genie.js';
 import { setPiyoPress } from '../src/press.js';
+import { setPiyoGlass } from '../src/glass.js';
 import '../src/card.js';
 import { PiyoTabs } from '../src/tabs.js';
 import { showPiyoError, showPiyoModal } from '../src/modal.js';
@@ -666,7 +667,9 @@ function frostedSection() {
   const stage = h('div', { className: 'rail-stage frost-stage' }, backdrop(), h('div', { className: 'frost-list' }, items), parts, bar, h('div', { className: 'frost-rail' }, el));
   return section('すりガラス',
     caption('ぼかしの強さ(--piyo-glass-backdrop-blur)'),
-    chipGroup([0, 4, 12, 24], 12, (v) => stage.style.setProperty('--piyo-glass-backdrop-blur', `${v}px`)),
+    chipGroup([0, 4, 12, 24], 12, (v) => setPiyoGlass(stage, { backdropBlur: Number(v) })),
+    caption('塗りの濃さ(--piyo-glass-fill-opacity)'),
+    chipGroup([1, 0.8, 0.5, 0.2], 1, (v) => setPiyoGlass(stage, { fillOpacity: Number(v) })),
     stage,
     caption('一覧を動かすと、どの部品も後ろがぼけて透ける'));
 }

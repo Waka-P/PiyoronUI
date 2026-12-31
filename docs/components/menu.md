@@ -58,6 +58,7 @@ PiyoMenu(Icons.Sort, "並べ替え") {
 |---|---|---|
 | `color` | スタイルの色 | 面の塗りの色(透明度も含めて自由に決められる) |
 | `backdropBlur` | 8dp | 面の下に敷く、後ろの画面のぼかしの強さ。0 でぼかさない |
+| `fillOpacity` | テーマの値(1) | 面の塗りの濃さ(0〜1)。`color` を渡したときは効かない |
 | `surface` | `SurfaceRole.Menu` | 面の役割。`null` にすると面を描かない(見た目を全部中身で作る) |
 | `cornerRadius` | 14dp | 面の角丸 |
 | `contentPadding` | 5dp | 面の内側の余白 |

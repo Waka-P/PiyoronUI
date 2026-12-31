@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import {
   PiyoButton, PiyoCard, PiyoChip, PiyoChipGroup, PiyoChipItem, PiyoErrorModal, PiyoGenie, PiyoGourdPanel, PiyoGourdTabs, PiyoMenu, PiyoMenuDivider,
   PiyoMenuGroup, PiyoMenuItem, PiyoModal, PiyoPressable, PiyoSwitch, PiyoTabs, PiyoTextField, PiyoTheme, piyoPresets, seedFromHue, usePiyoMenu,
+  piyoGlassStyle,
 } from '../src/react/index.js';
 import { ICONS, barFraction, cssColor, drawBackdrop, drawBiasSlider, drawHueBar } from './draw.js';
 
@@ -482,11 +483,14 @@ function RailSection() {
 function FrostedSection({ colorKey }) {
   const [value, setValue] = useState('home');
   const [blur, setBlur] = useState('12');
+  const [opacity, setOpacity] = useState('1');
   return (
     <Section title="すりガラス">
       <Caption>ぼかしの強さ(--piyo-glass-backdrop-blur)</Caption>
       <Chips items={['0', '4', '12', '24']} value={blur} onChange={setBlur} />
-      <div className="rail-stage frost-stage" style={{ '--piyo-glass-backdrop-blur': `${blur}px` }}>
+      <Caption>塗りの濃さ(--piyo-glass-fill-opacity)</Caption>
+      <Chips items={['1', '0.8', '0.5', '0.2']} value={opacity} onChange={setOpacity} />
+      <div className="rail-stage frost-stage" style={piyoGlassStyle({ fillOpacity: Number(opacity), backdropBlur: Number(blur) })}>
         <Backdrop colorKey={colorKey} />
         <div className="frost-list">
           {Array.from({ length: 12 }, (_, i) => <PiyoCard key={i} tone={i % 3 === 1 ? 'primary' : 'default'}>項目 {i + 1}</PiyoCard>)}

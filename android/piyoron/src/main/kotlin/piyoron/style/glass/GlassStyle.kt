@@ -44,6 +44,9 @@ import piyoron.tokens.PiyoColorRoles
 import piyoron.tokens.PiyoTokens
 import piyoron.tokens.glassColors
 
+// 塗りの濃さ(fillOpacity)を変えない面。つまみは土台の上で輪郭を保ち、モーダルは後ろを透かさない
+private val SolidRoles = setOf(SurfaceRole.TabThumb, SurfaceRole.SwitchThumb, SurfaceRole.Modal, SurfaceRole.MenuItem, SurfaceRole.Divider)
+
 // ガラス風のスタイル(塗り + スイープグラデーションの枠 + 線状の影)
 internal object GlassStyle : PiyoStyle {
 
@@ -71,7 +74,9 @@ internal object GlassStyle : PiyoStyle {
             SurfaceRole.Divider -> GlassLook(fill = solidFill(glass.menuDivider), shadows = emptyList(), ring = null, edge = null)
         }
         val painted = if (fill == null) look else GlassLook(solidFill(fill), look.shadows, look.ring, look.edge, look.ringOnTop)
-        return glassLayers(shape, painted)
+        // 部品が色を渡したときと、透かさない面は、濃さを変えない
+        val opacity = if (fill != null || role in SolidRoles) 1f else Piyo.fillOpacity.coerceIn(0f, 1f)
+        return glassLayers(shape, painted, opacity)
     }
 
     // 面の上の文字・アイコンの色
@@ -89,7 +94,7 @@ private class Ring(val color: Color, val width: Dp, val blur: Dp, val offset: Dp
 
 // 面の描き方一式
 private class GlassLook(
-    val fill: DrawScope.(Shape) -> Unit,
+    val fill: DrawScope.(Shape, Float) -> Unit,
     val shadows: List<PiyoShadow>,
     val ring: Ring?,
     val edge: (DrawScope.(Shape) -> Unit)?,
@@ -97,11 +102,11 @@ private class GlassLook(
 )
 
 // 外の影、塗り、内側の影、線状の影、枠の順に重ねる(外の影は内側に透けないよう自前で描く)
-private fun Modifier.glassLayers(shape: Shape, look: GlassLook): Modifier {
+private fun Modifier.glassLayers(shape: Shape, look: GlassLook, opacity: Float): Modifier {
     var m = this
     m = m.drawBehind {
         look.shadows.filter { !it.inset }.forEach { outerShadow(shape, it) }
-        look.fill(this, shape)
+        look.fill(this, shape, opacity)
     }
     val insets = look.shadows.filter { it.inset }
     val changing = shape is PiyoChangingShape
@@ -120,12 +125,12 @@ private fun DrawScope.fillShape(shape: Shape, brush: Brush, alpha: Float = 1f) {
 }
 
 // 上から下へのグラデーションで塗る
-private fun verticalFill(top: Color, bottom: Color): DrawScope.(Shape) -> Unit =
-    { shape -> fillShape(shape, Brush.verticalGradient(listOf(top, bottom))) }
+private fun verticalFill(top: Color, bottom: Color): DrawScope.(Shape, Float) -> Unit =
+    { shape, alpha -> fillShape(shape, Brush.verticalGradient(listOf(top, bottom)), alpha) }
 
 // 角度つきのグラデーションで塗る
-private fun gradientFill(gradient: PiyoGradient): DrawScope.(Shape) -> Unit =
-    { shape -> fillShape(shape, gradient.toBrush(size)) }
+private fun gradientFill(gradient: PiyoGradient): DrawScope.(Shape, Float) -> Unit =
+    { shape, alpha -> fillShape(shape, gradient.toBrush(size), alpha) }
 
 // CSS の conic-gradient と同じ並びの枠
 private fun sweepEdge(stops: List<Pair<Float, Color>>, alpha: Float = 1f): DrawScope.(Shape) -> Unit =
@@ -184,12 +189,12 @@ private fun sunkenLook(roles: PiyoColorRoles, glass: GlassColors, target: Float,
     val tint by animateFloatAsState(target, spec, label = "sunkenTint")
     val edgeWidth = GlassTokens.Edge.Width
     val rainbow = roles.toneEdge?.map { it.second }?.takeIf { it.size >= 2 }
-    val fill: DrawScope.(Shape) -> Unit = if (rainbow == null) {
-        { shape -> fillShape(shape, SolidColor(mixSrgb(roles.primary, roles.surface, tint))) }
+    val fill: DrawScope.(Shape, Float) -> Unit = if (rainbow == null) {
+        { shape, alpha -> fillShape(shape, SolidColor(mixSrgb(roles.primary, roles.surface, tint)), alpha) }
     } else {
-        { shape ->
-            fillShape(shape, SolidColor(mixSrgb(roles.primary, roles.surface, tint * 0.5f)))
-            fillShape(shape, evenGradient(GlassTokens.Tone.FillAngle, rainbow.map { it.copy(alpha = tint * 1.2f) }).toBrush(size))
+        { shape, alpha ->
+            fillShape(shape, SolidColor(mixSrgb(roles.primary, roles.surface, tint * 0.5f)), alpha)
+            fillShape(shape, evenGradient(GlassTokens.Tone.FillAngle, rainbow.map { it.copy(alpha = tint * 1.2f) }).toBrush(size), alpha)
         }
     }
     return GlassLook(
@@ -205,9 +210,8 @@ private fun sunkenLook(roles: PiyoColorRoles, glass: GlassColors, target: Float,
 }
 
 // 主な操作をグラデーションで塗る(Web と同じ向き。押したときは少し暗く)
-private fun toneGradientFill(colors: List<Color>, at: List<Float>?, hover: Boolean): DrawScope.(Shape) -> Unit = { shape ->
-    fillShape(shape, toneGradient(colors, at).toBrush(size))
-    if (hover) fillShape(shape, SolidColor(Color.Black.copy(alpha = GlassTokens.Tone.HoverDarken)))
+private fun toneGradientFill(colors: List<Color>, at: List<Float>?, hover: Boolean): DrawScope.(Shape, Float) -> Unit = { shape, alpha ->
+    fillShape(shape, toneGradient(if (hover) colors.map { mixSrgb(Color.Black, it, GlassTokens.Tone.HoverDarken) } else colors, at).toBrush(size), alpha)
 }
 
 // 主な操作の色の並びを、斜めのグラデーションにする(at は色の位置。なければ等間隔)
@@ -219,7 +223,7 @@ private fun evenGradient(angle: Float, colors: List<Color>): PiyoGradient =
     PiyoGradient(angle, colors.mapIndexed { i, c -> i / (colors.size - 1).toFloat() to c })
 
 // 1色で塗る
-private fun solidFill(color: Color): DrawScope.(Shape) -> Unit = { shape -> fillShape(shape, SolidColor(color)) }
+private fun solidFill(color: Color): DrawScope.(Shape, Float) -> Unit = { shape, alpha -> fillShape(shape, SolidColor(color), alpha) }
 
 // 選ぶボタン(未選択は淡く、選ぶと塗りが濃くなり線状の影が出る)
 @Composable
@@ -234,9 +238,9 @@ private fun chipLook(roles: PiyoColorRoles, glass: GlassColors, state: PiyoState
     val tint by animateFloatAsState(tintTarget, spec, label = "tint")
     val edgeMix by animateFloatAsState(edgeTarget, spec, label = "edge")
     val primary = roles.primary
-    val fill: DrawScope.(Shape) -> Unit = { shape ->
-        fillShape(shape, SolidColor(primary.copy(alpha = tint)))
-        fillShape(shape, Brush.verticalGradient(listOf(glass.chipGlossTop, glass.chipGlossBottom)))
+    val fill: DrawScope.(Shape, Float) -> Unit = { shape, alpha ->
+        fillShape(shape, SolidColor(primary.copy(alpha = tint)), alpha)
+        fillShape(shape, Brush.verticalGradient(listOf(glass.chipGlossTop, glass.chipGlossBottom)), alpha)
     }
     if (state.selected) {
         return GlassLook(
@@ -301,9 +305,9 @@ private fun switchTrackLook(roles: PiyoColorRoles, glass: GlassColors, state: Pi
     if (tone == null) return track
     val spec = tween<Float>(if (Piyo.reduceMotion) 0 else PiyoTokens.Switch.Duration, easing = PiyoTokens.Easing.Standard)
     val on by animateFloatAsState(if (state.selected) 1f else 0f, spec, label = "switchOn")
-    val fill: DrawScope.(Shape) -> Unit = { shape ->
-        track.fill(this, shape)
-        if (on > 0f) fillShape(shape, toneGradient(tone.map { it.copy(alpha = on) }, roles.toneFillAt).toBrush(size))
+    val fill: DrawScope.(Shape, Float) -> Unit = { shape, alpha ->
+        track.fill(this, shape, alpha)
+        if (on > 0f) fillShape(shape, toneGradient(tone, roles.toneFillAt).toBrush(size), alpha * on)
     }
     return GlassLook(fill, track.shadows, track.ring, track.edge)
 }
@@ -338,7 +342,7 @@ private fun menuItemLook(glass: GlassColors, state: PiyoState, tone: PiyoTone): 
     val hover = if (tone == PiyoTone.Danger) glass.menuItemDangerHover else glass.menuItemHover
     val spec = tween<Color>(if (Piyo.reduceMotion) 0 else PiyoTokens.Menu.ItemDuration)
     val color by animateColorAsState(if (active) hover else hover.copy(alpha = 0f), spec, label = "item")
-    return GlassLook(fill = { shape -> fillShape(shape, SolidColor(color)) }, shadows = emptyList(), ring = null, edge = null)
+    return GlassLook(fill = { shape, alpha -> fillShape(shape, SolidColor(color), alpha) }, shadows = emptyList(), ring = null, edge = null)
 }
 
 // カード(斜めのグラデーション、薄い枠)。押せないカードは枠と線状の影をさらに薄くし、押せるカードと見分けやすくする

@@ -125,6 +125,7 @@ export function App() {
         preset={custom ? undefined : settings.palette}
         seed={custom ? seedFromHue(settings.hue) : undefined}
         reduceMotion={settings.reduceMotion}
+        fillOpacity={settings.fillOpacity}
         backdropBlur={settings.backdropBlur}
         className="app"
       >

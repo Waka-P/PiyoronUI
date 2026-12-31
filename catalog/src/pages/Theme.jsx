@@ -120,6 +120,7 @@ setPiyoSeed('#D6457C', { element: document.querySelector('#side') });`,
           ['preset', "'ocean' | 'mint' | 'rose' | 'violet' | 'amber' | 'gold' | 'bubble'", "'ocean'", 'プリセットの色'],
           ['seed', 'string(色コード)', '', 'シード色。渡すと preset より優先'],
           ['reduceMotion', 'boolean', 'false', '動きを止める'],
+          ['fillOpacity', 'number(0〜1)', '1', 'ガラスの部品の塗りの濃さ。下げるほど後ろが透ける(「すりガラス」のページ)'],
           ['backdropBlur', 'number(px)', '12', 'ガラスの部品の後ろのぼかしの強さ。0 でぼかさない(「すりガラス」のページ)'],
           ['pressMotion', 'object', '', '中の部品すべての、押したときの動き(「押したときの動き」のページ)'],
         ]}

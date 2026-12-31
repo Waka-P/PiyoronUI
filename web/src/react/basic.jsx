@@ -5,6 +5,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { setPiyoPreset, setPiyoSeed } from '../theme.js';
 import { piyoPressStyle } from '../press.js';
+import { piyoGlassStyle } from '../glass.js';
 import '../card.js';
 import { dragSelect } from '../drag-select.js';
 import { piyoAnimateSize } from '../resize.js';
@@ -31,14 +32,14 @@ export function useControllable(value, defaultValue, onChange) {
 export const ThemeContext = createContext(null);
 
 // テーマ(中の部品にスタイルと色を渡す)。style の既定は plain(ガラスは 'glass')。preset はプリセットの名前、seed はシード色、reduceMotion で動きを減らす
-// backdropBlur はすりガラスのぼかしの強さ(px。0 でぼかさない)
-export function PiyoTheme({ style = 'plain', preset, seed, reduceMotion, pressMotion, backdropBlur, className, children, ...props }) {
+// fillOpacity はすりガラスの塗りの濃さ(0〜1。1 が元の濃さ)、backdropBlur は後ろのぼかしの強さ(px。0 でぼかさない)
+export function PiyoTheme({ style = 'plain', preset, seed, reduceMotion, pressMotion, fillOpacity, backdropBlur, className, children, ...props }) {
   const [element, setElement] = useState(null);
   useLayoutEffect(() => {
     if (element && seed) setPiyoSeed(seed, { element });
     else if (element) setPiyoPreset(preset ?? 'ocean', { element });
   }, [element, seed, preset]);
-  const vars = { ...(pressMotion && piyoPressStyle(pressMotion)), ...(backdropBlur != null && { '--piyo-glass-backdrop-blur': `${backdropBlur}px` }) };
+  const vars = { ...(pressMotion && piyoPressStyle(pressMotion)), ...piyoGlassStyle({ fillOpacity, backdropBlur }) };
   return (
     <div ref={setElement} data-piyoron-style={style} data-piyoron-reduce-motion={reduceMotion ? 'true' : undefined} className={className} style={vars} {...props}>
       <ThemeContext.Provider value={element}>{children}</ThemeContext.Provider>

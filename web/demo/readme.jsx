@@ -1,10 +1,10 @@
-// README に載せる画像の場面(?scene=styles、colors、effects)
+// README に載せる画像の場面(?scene=styles、colors、frost、effects)
 
 import { useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   PiyoButton, PiyoCard, PiyoChipGroup, PiyoChipItem, PiyoGourdPanel, PiyoGourdTabs, PiyoMenu, PiyoMenuDivider,
-  PiyoMenuItem, PiyoTabs, PiyoTheme, piyoPresets,
+  PiyoMenuItem, PiyoSwitch, PiyoTabs, PiyoTextField, PiyoTheme, piyoGlassStyle, piyoPresets,
 } from '../src/react/index.js';
 import { ICONS, drawBackdrop } from './draw.js';
 
@@ -50,6 +50,8 @@ function Basics() {
         <PiyoButton icon={<Icon name="plus" />} aria-label="追加" />
         <PiyoButton icon={<Icon name="check" />} aria-label="決定" tone="primary" />
         <PiyoButton icon={<Icon name="trash" />} aria-label="削除" tone="danger" />
+        <PiyoSwitch defaultChecked aria-label="オンのトグル" />
+        <PiyoSwitch aria-label="オフのトグル" />
       </div>
       <div className="row" style={{ gap: 12 }}>
         <PiyoButton icon={<Icon name="star" />}>お気に入り</PiyoButton>
@@ -58,6 +60,7 @@ function Basics() {
       </div>
       <Chips items={['文書', '画像', '動画']} selected={['画像']} />
       <PiyoTabs items={['すべて', '未読', '既読']} defaultValue="すべて" style={{ width: '100%' }} />
+      <PiyoTextField placeholder="入力欄" aria-label="入力欄" style={{ width: '100%' }} />
       <PiyoCard><span className="bold">お知らせ</span><p className="caption">中身を縦に並べるカード</p></PiyoCard>
     </>
   );
@@ -86,6 +89,33 @@ function ColorsScene() {
           </div>
           <Chips items={['文書', '画像']} selected={['画像']} />
           <PiyoTabs items={['すべて', '未読']} defaultValue="すべて" style={{ width: '100%' }} />
+        </Pane>
+      ))}
+    </div>
+  );
+}
+
+// すりガラスの塗りの濃さの見比べ(後ろに色のあるカードを敷く)
+function FrostScene() {
+  const panes = [{ title: '標準(fillOpacity 1)', fillOpacity: 1 }, { title: '薄く(fillOpacity 0.5)', fillOpacity: 0.5 }];
+  return (
+    <div className="shot shot-2">
+      {panes.map(({ title, fillOpacity }) => (
+        <Pane key={title} title={title} style="glass">
+          <div className="shot-frost">
+            <div className="shot-frost-back" aria-hidden="true">
+              {['ocean', 'rose', 'violet', 'mint', 'amber'].map((preset) => <PiyoCard key={preset} tone="primary" data-piyoron-palette={preset} />)}
+            </div>
+            <div className="shot-frost-front" style={piyoGlassStyle({ fillOpacity })}>
+              <PiyoTabs items={['すべて', '未読', '既読']} defaultValue="すべて" style={{ width: '100%' }} />
+              <div className="row" style={{ gap: 12 }}>
+                <PiyoButton>ボタン</PiyoButton>
+                <PiyoChipGroup type="single" defaultValue="on"><PiyoChipItem value="on">選ぶ</PiyoChipItem></PiyoChipGroup>
+                <PiyoSwitch defaultChecked aria-label="トグル" />
+              </div>
+              <PiyoCard><span className="bold">お知らせ</span><p className="caption">後ろがぼけて透けるカード</p></PiyoCard>
+            </div>
+          </div>
         </Pane>
       ))}
     </div>
@@ -132,6 +162,6 @@ function EffectsScene() {
   );
 }
 
-const SCENES = { styles: StylesScene, colors: ColorsScene, effects: EffectsScene };
+const SCENES = { styles: StylesScene, colors: ColorsScene, frost: FrostScene, effects: EffectsScene };
 const Scene = SCENES[new URLSearchParams(location.search).get('scene')] ?? StylesScene;
 createRoot(document.getElementById('root')).render(<Scene />);

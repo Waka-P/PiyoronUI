@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { PiyoMenu as MenuCore, PiyoMenuGroup as MenuGroupCore } from '../menu.js';
 import { GourdRailPanel, GourdTabRail } from '../gourd.js';
 import { PiyoGenie as GenieCore } from '../genie.js';
+import { piyoGlassStyle } from '../glass.js';
 import { PiyoButton, ThemeContext, cx, useControllable } from './basic.jsx';
 
 // ---------- メニュー ----------
@@ -31,7 +32,8 @@ export function usePiyoMenu() {
 
 // メニュー。trigger は開くボタン(icon と label を渡すと、円のアイコンボタンを作る)。children は中身(自由に置ける)
 // 組の中では transition、side、align を省くと組の既定になる。minWidth は中身の最小の幅(px)
-export function PiyoMenu({ trigger, icon, label, transition, side, align, minWidth, onOpenChange, className, style, children }) {
+// fillOpacity は面の塗りの濃さ(0〜1)、backdropBlur は後ろのぼかしの強さ(px)。省くとテーマの濃さと、メニューの既定のぼかし
+export function PiyoMenu({ trigger, icon, label, transition, side, align, minWidth, fillOpacity, backdropBlur, onOpenChange, className, style, children }) {
   const group = useContext(GroupContext);
   const theme = useContext(ThemeContext);
   const anchorRef = useRef(null);
@@ -53,11 +55,17 @@ export function PiyoMenu({ trigger, icon, label, transition, side, align, minWid
     if (core.shown) core.render();
   }, [core, transition, side, align, group]);
   const api = useMemo(() => ({ close: () => core?.close(), open: () => core?.open() }), [core]);
+  const vars = {
+    ...(minWidth && { '--piyo-menu-min-width': `${minWidth}px` }),
+    ...piyoGlassStyle({ fillOpacity }),
+    ...(backdropBlur != null && { '--piyo-menu-blur': `${backdropBlur}px` }),
+    ...style,
+  };
   return (
     <>
       <span ref={anchorRef} style={{ display: 'contents' }}>{trigger ?? <PiyoButton icon={icon} aria-label={label} />}</span>
       {createPortal(
-        <div ref={menuRef} className={cx('piyo-menu', className)} style={minWidth ? { '--piyo-menu-min-width': `${minWidth}px`, ...style } : style} hidden>
+        <div ref={menuRef} className={cx('piyo-menu', className)} style={vars} hidden>
           <div className="piyo-menu-content">
             <div className="piyo-menu-body">
               <MenuContext.Provider value={api}>{children}</MenuContext.Provider>

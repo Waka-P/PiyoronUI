@@ -76,6 +76,28 @@ function valueToCss(token, prefix) {
   }
 }
 
+// グラデーションの色を1つずつの変数にする(部品の側で塗りの濃さを掛けて組み立てるため)
+function stopDecls(path, g, prefix) {
+  return [
+    [varName(prefix, [...path, 'angle']), `${num(g.angle)}deg`],
+    ...g.stops.map((s, i) => [varName(prefix, [...path, String(i)]), colorToCss(s.color, prefix)]),
+  ];
+}
+
+// 主な操作のグラデーションの色の数(色の少ない塗りは、最後の色でうめる)
+const TONE_STOPS = 4;
+
+// 主な操作の色の並びを、同じ数の変数にする
+function toneStopDecls(path, colors, prefix) {
+  if (colors.length > TONE_STOPS) throw new Error(`主な操作の色は ${TONE_STOPS} つまで: ${colors.join(', ')}`);
+  return Array.from({ length: TONE_STOPS }, (_, i) => [varName(prefix, [...path, String(i)]), colors[Math.min(i, colors.length - 1)]]);
+}
+
+// 主な操作の色の位置を変数にする(始まりは 0% なので書かない)
+function toneAtDecls(at, prefix) {
+  return Array.from({ length: TONE_STOPS - 1 }, (_, i) => [varName(prefix, ['glass', 'tone', 'at', String(i + 1)]), pct(at[i + 1] ?? 1)]);
+}
+
 // 宣言の並びをブロックにする
 function block(comment, selector, decls) {
   return `/* ${comment} */\n${selector} {\n${decls.map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}\n`;
@@ -102,14 +124,20 @@ function glassDecls(glass, semantic, prefix) {
   const stops = semantic.color.edgeStops.$value.stops;
   const edge = [...stops.map((s, i) => `var(--${prefix}-color-edge-${i}) ${num(s.angle)}deg`), `var(--${prefix}-color-edge-0) 360deg`];
   decls.push([varName(prefix, ['glass', 'edge']), `conic-gradient(from 0deg, ${edge.join(', ')})`]);
+  // 塗りの濃さを掛けるための、色ごとの変数
+  for (const name of ['frost', 'card']) decls.push(...stopDecls(['glass', name, 'fill'], glass.glass[name].fill.$value, prefix));
+  const toneVar = (name) => `var(${varName(prefix, ['glass', 'tone', name])})`;
+  decls.push(...toneAtDecls([], prefix));
+  decls.push(...toneStopDecls(['glass', 'tone', 'primaryFill'], [toneVar('primaryFill')], prefix));
+  decls.push(...toneStopDecls(['glass', 'tone', 'primaryFillHover'], [toneVar('primaryFillHover')], prefix));
+  decls.push(...toneStopDecls(['glass', 'card', 'primaryFill'], glass.glass.card.primaryFill.$value.stops.map((s) => colorToCss(s.color, prefix)), prefix));
+  // オンのスイッチに重ねる塗り(toneFill を持つプリセットは toneFillDecls で上書きする)
+  decls.push(...toneStopDecls(['glass', 'switch', 'onFill'], ['transparent'], prefix));
   // 入力欄の塗り(枠の色の並びを混ぜないときの割合。混ぜるプリセットは sheenDecls で上書きする)
   if (glass.glass.field) {
-    decls.push([varName(prefix, ['glass', 'field', 'sheen']), 'none']);
     decls.push([varName(prefix, ['glass', 'field', 'baseRatio']), '1']);
     decls.push([varName(prefix, ['glass', 'field', 'sheenRatio']), '0']);
   }
-  // オンのスイッチに重ねる塗り(toneFill を持つプリセットは toneFillDecls で上書きする)
-  if (glass.glass.switch) decls.push([varName(prefix, ['glass', 'switch', 'onFill']), 'none']);
   // タブのつまみの枠(選んだ色の枠を blend だけ透かして、通常の枠に重ねる)
   const blend = glass.glass.tabs?.thumbEdgeBlend?.$value;
   if (blend !== undefined) {
@@ -121,12 +149,10 @@ function glassDecls(glass, semantic, prefix) {
 
 // 枠の色の並びを主な操作にも使うプリセットの、入力欄の塗りの変数を作る(Glass は並びを薄く混ぜ、Plain は真ん中の色)
 function sheenDecls(t, prefix) {
-  const angle = t.styles.glass.glass.tone.fillAngle.$value;
   const n = t.semantic.color.edgeStops.$value.stops.length;
   // 枠の色(最後は始まりの色に戻る)
   const edge = (i) => `var(--${prefix}-color-edge-${i % n})`;
   return [
-    [`--${prefix}-glass-field-sheen`, `linear-gradient(${angle}deg, ${Array.from({ length: n + 1 }, (_, i) => edge(i)).join(', ')})`],
     [`--${prefix}-glass-field-base-ratio`, '0.5'],
     [`--${prefix}-glass-field-sheen-ratio`, '1.2'],
     [`--${prefix}-plain-field-color`, edge(Math.floor((n + 1) / 2))],
@@ -149,7 +175,12 @@ function toneFillDecls(t, { toneFill: colors, toneFillAt: at, switchFill }, pref
   const slant = (list) => `linear-gradient(${angle}deg, ${list.map((c, i) => (at && at.length === list.length ? `${c} ${Math.round(at[i] * 1000) / 10}%` : c)).join(', ')})`;
   const gradient = slant(colors);
   return [...decls, [`--${prefix}-glass-tone-primary-fill`, gradient], [`--${prefix}-glass-tone-primary-fill-hover`, `${shade}, ${gradient}`], [`--${prefix}-glass-card-primary-fill`, gradient],
-    [`--${prefix}-glass-switch-on-fill`, slant(switchFill ?? colors)], [`--${prefix}-glass-switch-on-tint`, `var(--${prefix}-glass-field-tint)`]];
+    ...toneAtDecls(at ?? colors.map((_, i) => i / (colors.length - 1)), prefix),
+    ...toneStopDecls(['glass', 'tone', 'primaryFill'], colors, prefix),
+    ...toneStopDecls(['glass', 'tone', 'primaryFillHover'], colors.map((c) => `color-mix(in srgb, black ${pct(darken)}, ${c})`), prefix),
+    ...toneStopDecls(['glass', 'card', 'primaryFill'], colors, prefix),
+    ...toneStopDecls(['glass', 'switch', 'onFill'], switchFill ?? colors, prefix),
+    [`--${prefix}-glass-switch-on-tint`, `var(--${prefix}-glass-field-tint)`]];
 }
 
 // CSS ファイルの中身を作る

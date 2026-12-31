@@ -8,12 +8,14 @@ PiyoCard {                                   // 中身を縦に並べる
 }
 PiyoCard(onClick = { open() }) { ... }        // 押せるカード
 PiyoCard(contentPadding = PaddingValues(12.dp), shape = Piyo.shapes.medium) { ... }
+PiyoGlass(fillOpacity = 0.6f) { PiyoCard { ... } }                // 後ろを透けさせる(Glass。後ろのぼかしは PiyoBackdropBox の中で効く)
 PiyoTheme(shapes = PiyoShapes(cardRoundness = 0.2f)) { ... }   // カードの丸み度合いを変える(アプリ全体)
 ```
 
 ```html
 <div class="piyo-card">...</div>                                        <!-- 押せないカード -->
 <button class="piyo-card piyo-pressable" type="button">...</button>     <!-- 押せるカード -->
+<div class="piyo-card" style="--piyo-glass-fill-opacity: 0.6">...</div>  <!-- 後ろを透けさせる(Glass) -->
 <style>:root { --piyo-card-roundness: 0.2; }</style>                    <!-- 丸み度合いを変える -->
 ```
 

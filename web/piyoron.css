@@ -844,6 +844,11 @@
 
 /* ---------- Glass ---------- */
 
+/* 塗りの濃さ(--piyo-glass-fill-opacity)。部品の塗りの色に掛ける。部品か、その外側の要素で変えられる */
+:where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-card, .piyo-field, .piyo-switch, .piyo-menu, .piyo-gourd, .piyo-gourd-panel-surface, .piyo-genie-surface) {
+  --piyo-s-fill-amount: calc(var(--piyo-glass-fill-opacity) * 100%);
+}
+
 /* ガラスの面のレシピ(後ろのぼかし + 塗り + 枠 + 線状の影)。部品は --piyo-s-* を変えるだけ */
 :where([data-piyoron-style="glass"]) :where(.piyo-btn, .piyo-chip, .piyo-tabs, .piyo-tabs-thumb, .piyo-card, .piyo-field, .piyo-switch, .piyo-modal) {
   --piyo-s-fill: transparent;
@@ -897,7 +902,9 @@
 
 /* ボタン */
 :where([data-piyoron-style="glass"]) :where(.piyo-btn) {
-  --piyo-s-fill: linear-gradient(180deg, var(--piyo-color-fill-top), var(--piyo-color-fill-bottom));
+  --piyo-s-fill: linear-gradient(180deg in srgb,
+    color-mix(in srgb, var(--piyo-color-fill-top) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-fill-bottom) var(--piyo-s-fill-amount), transparent));
   --piyo-s-shadow: var(--piyo-glass-shadow-idle);
   --piyo-s-ring-color: var(--piyo-color-ring-shadow);
 }
@@ -905,32 +912,42 @@
 /* マウスを乗せたボタン */
 @media (hover: hover) {
   :where([data-piyoron-style="glass"]) :where(.piyo-btn):hover:not(:disabled, [aria-disabled="true"]) {
-    --piyo-s-fill: linear-gradient(180deg, var(--piyo-glass-fill-hover-top), var(--piyo-glass-fill-hover-bottom));
+    --piyo-s-fill: linear-gradient(180deg,
+      color-mix(in srgb, var(--piyo-glass-fill-hover-top) var(--piyo-s-fill-amount), transparent),
+      color-mix(in srgb, var(--piyo-glass-fill-hover-bottom) var(--piyo-s-fill-amount), transparent));
     --piyo-s-shadow: var(--piyo-glass-shadow-hover);
   }
 }
 
 /* 主な操作 */
 :where([data-piyoron-style="glass"]) :where(.piyo-btn.piyo-primary) {
-  --piyo-s-fill: var(--piyo-glass-tone-primary-fill);
+  --piyo-s-fill: linear-gradient(calc(var(--piyo-glass-tone-fill-angle) * 1deg) in srgb,
+    color-mix(in srgb, var(--piyo-glass-tone-primary-fill-0) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-glass-tone-primary-fill-1) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-1),
+    color-mix(in srgb, var(--piyo-glass-tone-primary-fill-2) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-2),
+    color-mix(in srgb, var(--piyo-glass-tone-primary-fill-3) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-3));
   --piyo-s-edge: var(--piyo-glass-tone-edge-primary);
 }
 
 /* 取り消せない操作 */
 :where([data-piyoron-style="glass"]) :where(.piyo-btn.piyo-danger) {
-  --piyo-s-fill: var(--piyo-glass-tone-danger-fill);
+  --piyo-s-fill: color-mix(in srgb, var(--piyo-glass-tone-danger-fill) var(--piyo-s-fill-amount), transparent);
   --piyo-s-edge: var(--piyo-glass-tone-edge-danger);
 }
 
 /* マウスを乗せた主な操作と取り消せない操作 */
 @media (hover: hover) {
   :where([data-piyoron-style="glass"]) :where(.piyo-btn.piyo-primary):hover:not(:disabled, [aria-disabled="true"]) {
-    --piyo-s-fill: var(--piyo-glass-tone-primary-fill-hover);
+    --piyo-s-fill: linear-gradient(calc(var(--piyo-glass-tone-fill-angle) * 1deg) in srgb,
+      color-mix(in srgb, var(--piyo-glass-tone-primary-fill-hover-0) var(--piyo-s-fill-amount), transparent),
+      color-mix(in srgb, var(--piyo-glass-tone-primary-fill-hover-1) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-1),
+      color-mix(in srgb, var(--piyo-glass-tone-primary-fill-hover-2) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-2),
+      color-mix(in srgb, var(--piyo-glass-tone-primary-fill-hover-3) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-3));
   }
 
   /* 取り消せない操作 */
   :where([data-piyoron-style="glass"]) :where(.piyo-btn.piyo-danger):hover:not(:disabled, [aria-disabled="true"]) {
-    --piyo-s-fill: var(--piyo-glass-tone-danger-fill-hover);
+    --piyo-s-fill: color-mix(in srgb, var(--piyo-glass-tone-danger-fill-hover) var(--piyo-s-fill-amount), transparent);
   }
 }
 
@@ -952,9 +969,10 @@
 :where([data-piyoron-style="glass"]) :where(.piyo-chip) {
   --piyo-chip-tint: var(--piyo-glass-chip-tint-rest);
   --piyo-chip-edge: var(--piyo-glass-chip-edge-rest);
-  --piyo-s-fill:
-    linear-gradient(180deg, var(--piyo-glass-chip-gloss-top), var(--piyo-glass-chip-gloss-bottom)),
-    color-mix(in srgb, var(--piyo-color-primary) calc(var(--piyo-chip-tint) * 100%), transparent);
+  --piyo-chip-gloss: linear-gradient(180deg,
+    color-mix(in srgb, var(--piyo-glass-chip-gloss-top) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-glass-chip-gloss-bottom) var(--piyo-s-fill-amount), transparent));
+  --piyo-s-fill: var(--piyo-chip-gloss), color-mix(in srgb, var(--piyo-color-primary) calc(var(--piyo-chip-tint) * var(--piyo-s-fill-amount)), transparent);
   --piyo-s-shadow: var(--piyo-glass-chip-shadow-rest);
   --piyo-s-edge: linear-gradient(calc(var(--piyo-glass-chip-edge-angle) * 1deg),
     color-mix(in srgb, var(--piyo-color-primary) calc(var(--piyo-chip-edge) * var(--piyo-glass-chip-edge-side-ratio) * 100%), var(--piyo-color-surface)),
@@ -978,9 +996,7 @@
 
 /* 選んだ選ぶボタン */
 :where([data-piyoron-style="glass"]) :where(.piyo-chip:is([aria-pressed="true"], [aria-checked="true"], [data-selected="true"])) {
-  --piyo-s-fill:
-    linear-gradient(180deg, var(--piyo-glass-chip-gloss-top), var(--piyo-glass-chip-gloss-bottom)),
-    var(--piyo-color-fill-selected-bottom);
+  --piyo-s-fill: var(--piyo-chip-gloss), color-mix(in srgb, var(--piyo-color-fill-selected-bottom) var(--piyo-s-fill-amount), transparent);
   --piyo-s-shadow: var(--piyo-glass-shadow-idle);
   --piyo-s-edge: var(--piyo-glass-tone-edge-primary);
   --piyo-s-ring-color: var(--piyo-color-ring-shadow);
@@ -992,7 +1008,9 @@
 
 /* タブの土台(後ろをぼかしたすりガラス。ひょうたんと同じ) */
 :where([data-piyoron-style="glass"]) :where(.piyo-tabs) {
-  --piyo-s-fill: var(--piyo-glass-frost-fill);
+  --piyo-s-fill: linear-gradient(var(--piyo-glass-frost-fill-angle),
+    color-mix(in srgb, var(--piyo-glass-frost-fill-0) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-glass-frost-fill-1) var(--piyo-s-fill-amount), transparent));
   --piyo-s-edge-opacity: var(--piyo-glass-tabs-track-edge-opacity);
   --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur)) saturate(var(--piyo-glass-backdrop-saturate));
   --piyo-s-edge-inset: calc(var(--piyo-tabs-track-border) * -1);
@@ -1031,7 +1049,9 @@
 /* カード(斜めのグラデーション、薄い枠)。押せないカードは枠と線状の影をさらに薄くする
    角の丸みは card.js が大きさから求めて --piyo-card-radius に入れる。ないときは radius.lg */
 :where([data-piyoron-style="glass"]) :where(.piyo-card) {
-  --piyo-s-fill: var(--piyo-glass-card-fill);
+  --piyo-s-fill: linear-gradient(var(--piyo-glass-card-fill-angle),
+    color-mix(in srgb, var(--piyo-glass-card-fill-0) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-glass-card-fill-1) var(--piyo-s-fill-amount), transparent));
   --piyo-s-edge-opacity: var(--piyo-glass-card-static-edge-opacity);
   --piyo-s-ring-color: color-mix(in srgb, var(--piyo-color-ring-shadow) calc(var(--piyo-glass-card-static-ring-opacity) * 100%), transparent);
   --piyo-s-ring-width: var(--piyo-glass-card-ring-width);
@@ -1048,26 +1068,45 @@
 
 /* 塗りカード(主な色) */
 :where([data-piyoron-style="glass"]) :where(.piyo-card.piyo-primary) {
-  --piyo-s-fill: var(--piyo-glass-card-primary-fill);
+  --piyo-s-fill: linear-gradient(calc(var(--piyo-glass-tone-fill-angle) * 1deg) in srgb,
+    color-mix(in srgb, var(--piyo-glass-card-primary-fill-0) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-glass-card-primary-fill-1) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-1),
+    color-mix(in srgb, var(--piyo-glass-card-primary-fill-2) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-2),
+    color-mix(in srgb, var(--piyo-glass-card-primary-fill-3) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-3));
   --piyo-s-edge: var(--piyo-glass-tone-edge-primary);
   --piyo-s-edge-opacity: 1;
 }
 
 /* 塗りカード(赤) */
 :where([data-piyoron-style="glass"]) :where(.piyo-card.piyo-danger) {
-  --piyo-s-fill: var(--piyo-glass-tone-danger-fill);
+  --piyo-s-fill: color-mix(in srgb, var(--piyo-glass-tone-danger-fill) var(--piyo-s-fill-amount), transparent);
   --piyo-s-edge: var(--piyo-glass-tone-edge-danger);
   --piyo-s-edge-opacity: 1;
 }
 
 /* 入力欄(濃いめの塗りと内側の影で、少し凹ませる)
-   sheen は枠の色の並びを薄く混ぜるプリセット(しゃぼん)だけにある。その上に、並びが sheen-ratio の分だけ透ける濃さで塗る */
+   sheen は枠の色の並びを薄く混ぜるプリセット(しゃぼん)だけにある。塗りの上に、sheen-ratio の分の濃さで重ねる */
 :where([data-piyoron-style="glass"]) :where(.piyo-field, .piyo-switch) {
   --piyo-field-tint: var(--piyo-glass-field-tint);
   --piyo-field-base: color-mix(in srgb,
     color-mix(in srgb, var(--piyo-color-primary) calc(var(--piyo-field-tint) * var(--piyo-glass-field-base-ratio) * 100%), var(--piyo-color-surface))
-    calc((1 - var(--piyo-field-tint) * var(--piyo-glass-field-sheen-ratio)) * 100%), transparent);
-  --piyo-s-fill: linear-gradient(var(--piyo-field-base), var(--piyo-field-base)), var(--piyo-glass-field-sheen);
+    var(--piyo-s-fill-amount), transparent);
+  --piyo-field-sheen-amount: calc(var(--piyo-field-tint) * var(--piyo-glass-field-sheen-ratio) * var(--piyo-s-fill-amount));
+  --piyo-s-fill: linear-gradient(calc(var(--piyo-glass-tone-fill-angle) * 1deg) in srgb,
+    color-mix(in srgb, var(--piyo-color-edge-0) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-1) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-2) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-3) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-4) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-5) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-6) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-7) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-8) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-9) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-10) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-11) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-12) var(--piyo-field-sheen-amount), transparent),
+    color-mix(in srgb, var(--piyo-color-edge-0) var(--piyo-field-sheen-amount), transparent)), var(--piyo-field-base);
   --piyo-s-shadow: var(--piyo-glass-field-shadow);
   --piyo-s-edge: var(--piyo-glass-field-edge);
 }
@@ -1080,6 +1119,7 @@
 
 /* スイッチのつまみ(線状の影のずれはボタンより小さい。下は一様な土台なので、重ねてぼかさない。重ねると輪郭が甘くなる) */
 :where([data-piyoron-style="glass"]) :where(.piyo-switch-thumb) {
+  --piyo-s-fill-amount: 100%;
   --piyo-s-backdrop: none;
   --piyo-s-ring-x: var(--piyo-glass-switch-ring-offset-x);
   --piyo-s-ring-y: var(--piyo-glass-switch-ring-offset-y);
@@ -1094,7 +1134,11 @@
 :where([data-piyoron-style="glass"]) :where(.piyo-switch)::after {
   inset: 0;
   border: 0;
-  background: var(--piyo-glass-switch-on-fill);
+  background: linear-gradient(calc(var(--piyo-glass-tone-fill-angle) * 1deg) in srgb,
+    color-mix(in srgb, var(--piyo-glass-switch-on-fill-0) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-glass-switch-on-fill-1) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-1),
+    color-mix(in srgb, var(--piyo-glass-switch-on-fill-2) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-2),
+    color-mix(in srgb, var(--piyo-glass-switch-on-fill-3) var(--piyo-s-fill-amount), transparent) var(--piyo-glass-tone-at-3));
   box-shadow: inherit;
   filter: none;
   transform: none;
@@ -1123,7 +1167,7 @@
 
 /* メニューの面(塗り、1本の枠、外の影、後ろのぼかし。形とくり抜きは JS が描く) */
 :where([data-piyoron-style="glass"]) :where(.piyo-menu) {
-  --piyo-s-fill: var(--piyo-menu-color, var(--piyo-glass-menu-fill));
+  --piyo-s-fill: var(--piyo-menu-color, color-mix(in srgb, var(--piyo-glass-menu-fill) var(--piyo-s-fill-amount), transparent));
   --piyo-s-edge: var(--piyo-glass-menu-edge);
   --piyo-s-ring-color: transparent;
   --piyo-s-backdrop: blur(var(--piyo-menu-blur, var(--piyo-menu-backdrop-blur)));
@@ -1282,7 +1326,9 @@
 
 /* Glass: ひょうたんの土台(後ろをぼかしたすりガラス) */
 :where([data-piyoron-style="glass"]) :where(.piyo-gourd) {
-  --piyo-s-fill: var(--piyo-glass-frost-fill);
+  --piyo-s-fill: linear-gradient(var(--piyo-glass-frost-fill-angle),
+    color-mix(in srgb, var(--piyo-glass-frost-fill-0) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-glass-frost-fill-1) var(--piyo-s-fill-amount), transparent));
   --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur)) saturate(var(--piyo-glass-backdrop-saturate));
   --piyo-s-edge: var(--piyo-glass-edge);
   --piyo-s-edge-opacity: var(--piyo-glass-tabs-track-edge-opacity);
@@ -1304,7 +1350,9 @@
 
 /* Glass: ひょうたんとパネルを合わせた面(押せないカードと同じ) */
 :where([data-piyoron-style="glass"]) :where(.piyo-gourd-panel-surface) {
-  --piyo-s-fill: var(--piyo-glass-card-fill);
+  --piyo-s-fill: linear-gradient(var(--piyo-glass-card-fill-angle),
+    color-mix(in srgb, var(--piyo-glass-card-fill-0) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-glass-card-fill-1) var(--piyo-s-fill-amount), transparent));
   --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur));
   --piyo-s-edge: var(--piyo-glass-edge);
   --piyo-s-edge-opacity: var(--piyo-glass-card-static-edge-opacity);
@@ -1349,7 +1397,9 @@
 
 /* Glass: ジニーの面(押せないカードと同じ) */
 :where([data-piyoron-style="glass"]) :where(.piyo-genie-surface) {
-  --piyo-s-fill: var(--piyo-glass-card-fill);
+  --piyo-s-fill: linear-gradient(var(--piyo-glass-card-fill-angle),
+    color-mix(in srgb, var(--piyo-glass-card-fill-0) var(--piyo-s-fill-amount), transparent),
+    color-mix(in srgb, var(--piyo-glass-card-fill-1) var(--piyo-s-fill-amount), transparent));
   --piyo-s-backdrop: blur(var(--piyo-glass-backdrop-blur));
   --piyo-s-edge: var(--piyo-glass-edge);
   --piyo-s-edge-opacity: var(--piyo-glass-card-static-edge-opacity);
